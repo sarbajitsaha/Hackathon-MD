@@ -68,6 +68,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 const val INDIAN_MONEY_ROUNDS = 8
 
@@ -362,7 +363,7 @@ fun IndianMoneyScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerContent = {
             Surface(
@@ -406,11 +407,15 @@ fun IndianMoneyScreen(navController: NavController) {
             }
         }
     ) {
+        // TODO(post-freeze): switching to the Learn tab and back restarts the game and drops score/progress,
+        //  because the game state is `remember`ed inside this child composable, which leaves composition on
+        //  tab switch. Fix: hoist the game state above the tab switch (or use rememberSaveable/a ViewModel).
+        //  Deferred by decision during the v1.2 feature freeze. Same issue in TrafficSafetyScreen and EmotionsScreen.
         if (!isShopMode) {
             MoneyLearnContent(modifier = Modifier.fillMaxSize())
         } else {
             MoneyShopGameContent(
-                onExit = { navController.popBackStack() },
+                onExit = { navController.safePopBackStack() },
                 onReplayActionChanged = { replayShopSpeech = it },
                 modifier = Modifier.fillMaxSize()
             )

@@ -47,6 +47,7 @@ import com.coredumped.project.common.components.TwinkleAutoFitText
 import com.coredumped.project.common.components.TwinkleSpeakerButton
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.launch
+import com.coredumped.project.navigation.safePopBackStack
 
 data class AacTile(
     val id: String,
@@ -85,7 +86,7 @@ fun TalkBoardScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerContent = {
             // Top spoken banner so parents/teachers can read what the child tapped
@@ -123,7 +124,7 @@ fun TalkBoardScreen(navController: NavController) {
         endContent = activeTile?.let { tile ->
             {
                 TwinkleSpeakerButton(
-                    onClick = { SpeechHelper.speakRes(context, tile.speakRes) },
+                    onClick = { SpeechHelper.speakRes(context, tile.speakRes, ignoreMute = true) },
                     containerColor = tile.borderColor
                 )
             }
@@ -148,7 +149,7 @@ fun TalkBoardScreen(navController: NavController) {
                             isSelected = activeTile?.id == tile.id,
                             onTap = {
                                 activeTile = tile
-                                SpeechHelper.speakRes(context, tile.speakRes)
+                                SpeechHelper.speakRes(context, tile.speakRes, ignoreMute = true)
                             },
                             modifier = Modifier
                                 .weight(1f)

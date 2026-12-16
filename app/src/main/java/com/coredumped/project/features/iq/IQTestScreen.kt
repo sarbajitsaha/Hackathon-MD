@@ -61,6 +61,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 private const val VISUAL_IQ_ROUNDS = 10
 
@@ -251,7 +252,7 @@ fun IQTestScreen(navController: NavController) {
         TwinkleActivityScaffold(
             onBack = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerContent = {
                 TwinkleQuizProgressPill(
@@ -421,7 +422,7 @@ fun IQTestScreen(navController: NavController) {
                 score = score,
                 totalQuestions = VISUAL_IQ_ROUNDS,
                 onPlayAgain = { restart() },
-                onDone = { navController.popBackStack() }
+                onDone = { navController.safePopBackStack() }
             )
         }
     }

@@ -365,6 +365,7 @@
     <string name="great_job">शाबाश!</string>
     <string name="start_button">शुरू</string>
     <string name="reset_button">फिर से</string>
+    <string name="routine_reset_confirm">आज के सभी टिक हटाएँ?</string>
     <string name="clock_speak_format">अभी %1$s बजे हैं। यह %2$s है।</string>
 
     <!-- Routine Items -->

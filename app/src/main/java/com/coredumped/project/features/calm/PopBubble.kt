@@ -54,6 +54,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 val bubbleColors = listOf(
     Color(0xFF00BFFF),
@@ -267,7 +268,7 @@ fun PopBubbleScreen(navController: NavController) {
         }
 
         AppBackButton(
-            onClick = { navController.popBackStack() },
+            onClick = { navController.safePopBackStack() },
             modifier = Modifier.align(Alignment.TopStart)
         )
 

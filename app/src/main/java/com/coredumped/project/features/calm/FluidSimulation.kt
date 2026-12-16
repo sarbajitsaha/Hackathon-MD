@@ -42,14 +42,18 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.AppBackButton
 import com.coredumped.project.common.components.AppIcons
+import com.coredumped.project.common.components.VideoPlayerComponent
+import androidx.media3.common.Player
 import com.coredumped.project.features.calm.fluid.FluidGLSurfaceView
 import kotlinx.coroutines.delay
+import com.coredumped.project.navigation.safePopBackStack
 
 @Composable
 fun FluidSimulationScreen(navController: NavController) {
     var showTutorial by remember { mutableStateOf(true) }
     var fluidView by remember { mutableStateOf<FluidGLSurfaceView?>(null) }
     var isSurfaceReady by remember { mutableStateOf(false) }
+    var isGpuUnsupported by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -74,13 +78,36 @@ fun FluidSimulationScreen(navController: NavController) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        if (isGpuUnsupported) {
+            // This GPU can't run the fluid sim (e.g. Mali-4xx: no fragment highp / half-float
+            // render targets). Show the calm looping ocean video rather than a black screen.
+            VideoPlayerComponent(
+                modifier = Modifier.fillMaxSize(),
+                videoAssetPath = "calm_waves.mp4",
+                autoPlay = true,
+                onPlayerReady = { player ->
+                    player.playWhenReady = true
+                    player.repeatMode = Player.REPEAT_MODE_ONE
+                }
+            )
+            AppBackButton(
+                onClick = { navController.safePopBackStack() },
+                modifier = Modifier.align(Alignment.TopStart)
+            )
+            return@Box
+        }
+
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 FluidGLSurfaceView(
                     context = ctx,
                     onSurfaceReady = { isSurfaceReady = true },
-                    onUserTouch = { showTutorial = false }
+                    onUserTouch = { showTutorial = false },
+                    onUnsupported = {
+                        isGpuUnsupported = true
+                        fluidView = null // drop lifecycle observer for the discarded GL view
+                    }
                 ).also { view ->
                     fluidView = view
                 }
@@ -99,7 +126,7 @@ fun FluidSimulationScreen(navController: NavController) {
         }
 
         AppBackButton(
-            onClick = { navController.popBackStack() },
+            onClick = { navController.safePopBackStack() },
             modifier = Modifier.align(Alignment.TopStart)
         )
     }

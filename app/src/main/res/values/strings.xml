@@ -365,6 +365,7 @@
     <string name="great_job">Great Job!</string>
     <string name="start_button">Start</string>
     <string name="reset_button">Reset</string>
+    <string name="routine_reset_confirm">Clear all of today’s ticks?</string>
     <string name="clock_speak_format">%1$s. It is %2$s.</string>
 
     <!-- Routine Items -->

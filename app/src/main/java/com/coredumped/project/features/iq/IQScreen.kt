@@ -16,6 +16,8 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.TwinkleMenuHubScaffold
 import com.coredumped.project.common.components.TwinkleTileCard
+import com.coredumped.project.navigation.safePopBackStack
+import com.coredumped.project.navigation.safeNavigate
 
 private data class IQHubCategory(
     @StringRes val labelRes: Int,
@@ -37,7 +39,7 @@ fun IQScreen(navController: NavController) {
 
     TwinkleMenuHubScaffold(
         title = stringResource(R.string.category_iq),
-        onBack = { navController.popBackStack() }
+        onBack = { navController.safePopBackStack() }
     ) {
         Row(
             modifier = Modifier
@@ -53,7 +55,7 @@ fun IQScreen(navController: NavController) {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    onClick = { navController.navigate(category.route) }
+                    onClick = { navController.safeNavigate(category.route) }
                 )
             }
         }

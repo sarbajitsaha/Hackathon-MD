@@ -365,6 +365,7 @@
     <string name="great_job">দারুণ কাজ!</string>
     <string name="start_button">শুরু</string>
     <string name="reset_button">আবার</string>
+    <string name="routine_reset_confirm">আজকের সব টিক মুছে ফেলবে?</string>
     <string name="clock_speak_format">এখন %1$s। এখন %2$s।</string>
 
     <!-- Routine Items -->

@@ -43,6 +43,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import com.coredumped.project.navigation.safePopBackStack
 
 private enum class BreathPhase(val resId: Int) {
     INHALE(R.string.breathing_inhale),
@@ -186,7 +187,7 @@ fun BreathingScreen(navController: NavController) {
         AppBackButton(
             onClick = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             modifier = Modifier.align(Alignment.TopStart)
         )

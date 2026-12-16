@@ -53,6 +53,7 @@ import com.coredumped.project.common.utils.SensoryPreferences
 import com.coredumped.project.common.utils.SpeechHelper
 import com.coredumped.project.common.utils.findActivity
 import com.coredumped.project.features.daily_activity.EditIdCardDialog
+import com.coredumped.project.navigation.safePopBackStack
 
 @Composable
 fun SettingsScreen(navController: NavController) {
@@ -98,7 +99,7 @@ fun SettingsScreen(navController: NavController) {
         ) {
             if (canPop) {
                 TwinkleTopBar(
-                    startContent = { TwinkleBarBackButton(onClick = { navController.popBackStack() }) },
+                    startContent = { TwinkleBarBackButton(onClick = { navController.safePopBackStack() }) },
                     centerContent = { TwinkleTitlePill(title = stringResource(R.string.settings_title)) }
                 )
                 Spacer(modifier = Modifier.height(8.dp))

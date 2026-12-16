@@ -50,7 +50,8 @@ private sealed class PointerCommand {
 
 class FluidRenderer(
     private val context: Context,
-    private val onReady: () -> Unit = {}
+    private val onReady: () -> Unit = {},
+    private val onUnsupported: () -> Unit = {}
 ) : GLSurfaceView.Renderer {
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -60,6 +61,10 @@ class FluidRenderer(
     private var surfaceWidth = 1
     private var surfaceHeight = 1
     private var hasNotifiedReady = false
+
+    /** True when this GPU can't run the simulation; we stop drawing and the UI shows a fallback. */
+    @Volatile
+    private var isUnsupported = false
 
     private var lastUpdateTimeNs = 0L
     private var colorUpdateTimer = 0f
@@ -144,16 +149,28 @@ class FluidRenderer(
         Log.d(TAG, "Active config: $config")
 
         GLES20.glClearColor(0f, 0f, 0f, 1f)
+        shaderSetupFailed = false
         initQuadBuffers()
         initPrograms()
         ditheringTexture = DitheringTexture()
         updateKeywords()
 
+        // Velocity/pressure are signed and exceed 1.0, so the RGBA8 last-resort format clamps them
+        // and the fluid can't move left/down. Together with shader failures (e.g. no fragment highp
+        // on Mali-4xx), that means this GPU can't run the sim: show the calm fallback instead.
+        val only8BitTargets = capabilities.formatRGBA.type == GLES20.GL_UNSIGNED_BYTE
+        if (shaderSetupFailed || only8BitTargets) {
+            Log.w(TAG, "Fluid sim unsupported (shaderFailed=$shaderSetupFailed, rgba8=$only8BitTargets); using fallback")
+            isUnsupported = true
+            mainHandler.post { onUnsupported() }
+            return
+        }
+
         lastUpdateTimeNs = System.nanoTime()
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
-        if (width <= 0 || height <= 0) return
+        if (width <= 0 || height <= 0 || isUnsupported) return
         surfaceWidth = width
         surfaceHeight = height
         Log.d(TAG, "Surface changed: ${width}x${height}")
@@ -172,6 +189,10 @@ class FluidRenderer(
     }
 
     override fun onDrawFrame(gl: GL10?) {
+        if (isUnsupported) {
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+            return
+        }
         if (dye == null || velocity == null) return
 
         val dt = calcDeltaTime()

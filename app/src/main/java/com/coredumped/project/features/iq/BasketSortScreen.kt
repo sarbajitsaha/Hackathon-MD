@@ -59,6 +59,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 const val BASKET_SORT_ROUNDS = 10
 
@@ -169,7 +170,7 @@ fun BasketSortScreen(navController: NavController) {
             score = score,
             totalQuestions = BASKET_SORT_ROUNDS,
             onPlayAgain = { restart() },
-            onDone = { navController.popBackStack() }
+            onDone = { navController.safePopBackStack() }
         )
     }
 
@@ -178,7 +179,7 @@ fun BasketSortScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerContent = {
             TwinkleQuizProgressPill(

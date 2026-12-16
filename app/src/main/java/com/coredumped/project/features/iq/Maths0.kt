@@ -56,6 +56,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 private const val MAX_PROBLEMS = 10
 
@@ -237,7 +238,7 @@ fun Maths0Screen(navController: NavController) {
         TwinkleActivityScaffold(
             onBack = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerContent = {
                 TwinkleQuizProgressPill(
@@ -404,7 +405,7 @@ fun Maths0Screen(navController: NavController) {
                 score = score,
                 totalQuestions = MAX_PROBLEMS,
                 onPlayAgain = { resetRound() },
-                onDone = { navController.popBackStack() }
+                onDone = { navController.safePopBackStack() }
             )
         }
     }

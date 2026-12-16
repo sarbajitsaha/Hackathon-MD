@@ -47,6 +47,7 @@ import com.coredumped.project.common.components.ParentGateButton
 import com.coredumped.project.common.components.TwinkleMenuHubScaffold
 import com.coredumped.project.common.components.TwinkleTileCard
 import com.coredumped.project.common.utils.IdCardStore
+import com.coredumped.project.navigation.safeNavigate
 
 private data class HomeCategory(
     @StringRes val labelRes: Int,
@@ -91,7 +92,7 @@ fun HomeScreen(navController: NavController) {
         title = stringResource(R.string.app_name),
         startContent = {
             Surface(
-                modifier = Modifier.clickable { navController.navigate("talk_board") },
+                modifier = Modifier.clickable { navController.safeNavigate("talk_board") },
                 shape = RoundedCornerShape(28.dp),
                 color = Color.White,
                 shadowElevation = 5.dp
@@ -120,7 +121,7 @@ fun HomeScreen(navController: NavController) {
         },
         endContent = {
             ParentGateButton(
-                onUnlocked = { navController.navigate("settings") },
+                onUnlocked = { navController.safeNavigate("settings") },
                 buttonSize = 52.dp,
                 iconSize = 26.dp,
                 outerPadding = 0.dp
@@ -141,7 +142,7 @@ fun HomeScreen(navController: NavController) {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    onClick = { navController.navigate(category.route) }
+                    onClick = { navController.safeNavigate(category.route) }
                 )
             }
 
@@ -209,7 +210,7 @@ fun HomeScreen(navController: NavController) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                onClick = { navController.navigate("idcard") }
+                onClick = { navController.safeNavigate("idcard") }
             )
         }
     }

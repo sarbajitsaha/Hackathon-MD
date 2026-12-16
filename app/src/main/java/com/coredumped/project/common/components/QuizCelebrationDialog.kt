@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import com.coredumped.project.R
 import com.coredumped.project.features.learning.time.components.ConfettiParticle
 
@@ -46,7 +47,7 @@ import com.coredumped.project.features.learning.time.components.ConfettiParticle
 fun QuizCelebrationDialog(
     score: Int,
     totalQuestions: Int,
-    onPlayAgain: () -> Unit,
+    onPlayAgain: (() -> Unit)?,
     onDone: () -> Unit
 ) {
     val ratio = if (totalQuestions > 0) score.toFloat() / totalQuestions else 1f
@@ -73,7 +74,9 @@ fun QuizCelebrationDialog(
         }
 
         AlertDialog(
+            // A stray tap outside the dialog must not exit the activity; system Back still means Done.
             onDismissRequest = onDone,
+            properties = DialogProperties(dismissOnClickOutside = false),
             shape = RoundedCornerShape(24.dp),
             title = {
                 Text(
@@ -114,28 +117,44 @@ fun QuizCelebrationDialog(
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = onPlayAgain,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.play_again),
-                        fontWeight = FontWeight.Bold
-                    )
+                if (onPlayAgain == null) {
+                    // No replay for this activity (e.g. the daily routine): Done is the only action.
+                    Button(
+                        onClick = onDone,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.done_button),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                } else {
+                    Button(
+                        onClick = onPlayAgain,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.play_again),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             },
-            dismissButton = {
-                OutlinedButton(
-                    onClick = onDone,
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.done_button),
-                        fontWeight = FontWeight.Bold
-                    )
+            dismissButton = if (onPlayAgain == null) null else {
+                {
+                    OutlinedButton(
+                        onClick = onDone,
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.done_button),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         )

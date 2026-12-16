@@ -58,6 +58,7 @@ import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import com.coredumped.project.navigation.safePopBackStack
 
 data class TeachingMoment(
     val hour: Int,
@@ -316,7 +317,7 @@ fun AnalogClockLearningScreen(navController: NavController) {
                                 isPaused = false
                                 isAnimating = true
                             } else {
-                                navController.popBackStack()
+                                navController.safePopBackStack()
                             }
                         }
                     )
@@ -327,7 +328,7 @@ fun AnalogClockLearningScreen(navController: NavController) {
         AppBackButton(
             onClick = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             modifier = Modifier.align(Alignment.TopStart)
         )

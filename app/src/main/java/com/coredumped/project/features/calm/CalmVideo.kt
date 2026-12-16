@@ -48,6 +48,7 @@ import com.coredumped.project.common.components.TwinkleMenuHubScaffold
 import com.coredumped.project.common.components.TwinkleTileCard
 import com.coredumped.project.common.components.VideoPlayerComponent
 import com.coredumped.project.common.utils.AssetMediaHelper
+import com.coredumped.project.navigation.safePopBackStack
 
 enum class CalmVideoItem(
     @StringRes val titleRes: Int,
@@ -73,7 +74,7 @@ fun CalmVideoScreen(navController: NavController) {
     if (current == null) {
         TwinkleMenuHubScaffold(
             title = stringResource(R.string.calm_video),
-            onBack = { navController.popBackStack() }
+            onBack = { navController.safePopBackStack() }
         ) {
             Row(
                 modifier = Modifier.fillMaxSize(),

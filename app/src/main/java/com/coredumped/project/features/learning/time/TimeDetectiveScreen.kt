@@ -61,6 +61,7 @@ import com.coredumped.project.features.learning.time.data.TimeLearningData
 import com.coredumped.project.features.learning.time.data.TimePeriod
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.coredumped.project.navigation.safePopBackStack
 
 @Composable
 fun TimeDetectiveScreen(navController: NavController) {
@@ -94,7 +95,7 @@ fun TimeDetectiveScreen(navController: NavController) {
         TwinkleActivityScaffold(
             onBack = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerContent = {
                 if (current != null) {
@@ -259,7 +260,7 @@ fun TimeDetectiveScreen(navController: NavController) {
                     index = 0
                     firstTryScore = 0
                 },
-                onDone = { navController.popBackStack() }
+                onDone = { navController.safePopBackStack() }
             )
         }
     }

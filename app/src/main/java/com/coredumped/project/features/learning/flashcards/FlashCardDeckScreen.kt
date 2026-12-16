@@ -68,6 +68,7 @@ import com.coredumped.project.common.components.TwinkleSpeakerButton
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.launch
+import com.coredumped.project.navigation.safePopBackStack
 
 /**
  * Unified, sensory-friendly flashcard engine replacing 8 duplicated screen files.
@@ -135,7 +136,7 @@ fun FlashCardDeckScreen(
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerTitle = "${currentCardIndex + 1} / ${cards.size}",
         endContent = if (currentCard != null) {

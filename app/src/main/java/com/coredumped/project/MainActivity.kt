@@ -46,7 +46,11 @@ class MainActivity : ComponentActivity() {
         SoundEffects.init(applicationContext)
         SpeechHelper.init(applicationContext)
 
-        pendingRoute = intent?.getStringExtra(EXTRA_OPEN_ROUTE)
+        // Only honour the widget's deep-link on a fresh launch. On recreate() (language change)
+        // or process restore the intent still carries the extra, which used to bounce the user
+        // back to the ID Card screen.
+        pendingRoute = if (savedInstanceState == null) intent?.getStringExtra(EXTRA_OPEN_ROUTE) else null
+        intent?.removeExtra(EXTRA_OPEN_ROUTE)
         applyImmersiveMode()
 
         setContent {
@@ -71,6 +75,7 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra(EXTRA_OPEN_ROUTE)?.let { route ->
             pendingRoute = route
         }
+        intent.removeExtra(EXTRA_OPEN_ROUTE)
     }
 
     private fun applyImmersiveMode() {

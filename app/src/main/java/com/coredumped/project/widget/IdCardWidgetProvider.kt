@@ -79,7 +79,10 @@ class IdCardWidgetProvider : AppWidgetProvider() {
             // Tap anywhere on card to open Twinkle straight into My ID Card
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 putExtra(MainActivity.EXTRA_OPEN_ROUTE, "idcard")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                // SINGLE_TOP: deliver to the running activity via onNewIntent instead of
+                // finishing and recreating it (which tore down speech/music and lost screen state).
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
             }
             val openPendingIntent = PendingIntent.getActivity(
                 context,

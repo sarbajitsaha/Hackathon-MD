@@ -23,11 +23,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -58,6 +60,7 @@ import com.coredumped.project.common.components.TwinkleQuizProgressPill
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import java.util.Calendar
+import com.coredumped.project.navigation.safePopBackStack
 
 private data class ChecklistStep(
     val id: String,
@@ -103,6 +106,7 @@ fun RoutineChecklistScreen(navController: NavController) {
     val context = LocalContext.current
     var completedIds by remember { mutableStateOf(loadCompletedToday(context)) }
     var showCelebration by remember { mutableStateOf(false) }
+    var showResetConfirm by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         onDispose { SpeechHelper.stop() }
@@ -129,21 +133,19 @@ fun RoutineChecklistScreen(navController: NavController) {
         TwinkleActivityScaffold(
             onBack = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerContent = {
                 TwinkleQuizProgressPill(
                     progressText = stringResource(R.string.routine_checklist_prompt),
-                    scoreText = "${completedIds.size} / ${checklistSteps.size}"
+                    scoreText = stringResource(R.string.stars_earned_format, completedIds.size, checklistSteps.size)
                 )
             },
             endContent = if (completedIds.isNotEmpty()) {
                 {
                     Button(
-                        onClick = {
-                            completedIds = emptySet()
-                            saveCompletedToday(context, emptySet())
-                        },
+                        // Ask first: one stray tap used to wipe the child's whole day of ticks.
+                        onClick = { showResetConfirm = true },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9800)),
                         shape = RoundedCornerShape(18.dp)
                     ) {
@@ -242,18 +244,52 @@ fun RoutineChecklistScreen(navController: NavController) {
             }
         }
 
+        if (showResetConfirm) {
+            AlertDialog(
+                onDismissRequest = { showResetConfirm = false },
+                shape = RoundedCornerShape(24.dp),
+                text = {
+                    Text(
+                        text = stringResource(R.string.routine_reset_confirm),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            completedIds = emptySet()
+                            saveCompletedToday(context, emptySet())
+                            showResetConfirm = false
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9800)),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(text = stringResource(R.string.reset_button), fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    OutlinedButton(
+                        onClick = { showResetConfirm = false },
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(text = stringResource(R.string.id_cancel), fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
         if (showCelebration) {
             QuizCelebrationDialog(
                 score = checklistSteps.size,
                 totalQuestions = checklistSteps.size,
-                onPlayAgain = {
-                    completedIds = emptySet()
-                    saveCompletedToday(context, emptySet())
-                    showCelebration = false
-                },
+                // No "Play again": it used to clear and save an empty set, wiping today's progress.
+                onPlayAgain = null,
                 onDone = {
                     showCelebration = false
-                    navController.popBackStack()
+                    navController.safePopBackStack()
                 }
             )
         }

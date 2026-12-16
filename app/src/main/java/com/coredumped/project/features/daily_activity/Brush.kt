@@ -17,6 +17,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.NavController
 import com.coredumped.project.common.components.AppBackButton
 import com.coredumped.project.common.components.VideoPlayerComponent
+import com.coredumped.project.navigation.safePopBackStack
 
 @Composable
 fun BrushScreen(navController: NavController) {
@@ -60,7 +61,7 @@ internal fun DailyActivityVideoPlayer(
         )
 
         AppBackButton(
-            onClick = { navController.popBackStack() },
+            onClick = { navController.safePopBackStack() },
             modifier = Modifier.align(Alignment.TopStart)
         )
     }

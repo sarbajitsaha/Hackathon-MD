@@ -63,6 +63,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import com.coredumped.project.features.learning.time.data.DailyRoutineItem
 import com.coredumped.project.features.learning.time.data.TimeLearningData
 import com.coredumped.project.features.learning.time.data.TimePeriod
+import com.coredumped.project.navigation.safePopBackStack
 
 @Composable
 fun MyDayScreen(navController: NavController) {
@@ -92,7 +93,7 @@ fun MyDayScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerTitle = stringResource(R.string.time_my_day),
         endContent = if (currentItem != null) {

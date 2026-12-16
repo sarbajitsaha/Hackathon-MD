@@ -83,6 +83,7 @@ import kotlinx.coroutines.isActive
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
+import com.coredumped.project.navigation.safePopBackStack
 
 @Composable
 fun VisualTimerScreen(navController: NavController) {
@@ -160,15 +161,28 @@ fun VisualTimerScreen(navController: NavController) {
                     ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
 
                 val ringtone = RingtoneManager.getRingtone(context, alarmUri)
+                // Starting playback is all we do here. Setting isRunning = false above cancels this
+                // effect at its next suspension point, so a delay()+stop() here never ran and the
+                // alarm (often a looping tone) rang until the child left the screen. The 3 s
+                // auto-stop lives in its own effect below, keyed on the ringtone instance.
+                ringtone?.play()
                 alarmRingtone = ringtone
-
-                if (ringtone != null) {
-                    ringtone.play()
-                    delay(3000)
-                    if (ringtone.isPlaying) ringtone.stop()
-                }
             } catch (e: Exception) {
                 Log.e("TimerAlarm", "Error: ${e.message}")
+            }
+        }
+    }
+
+    // Auto-stop the alarm after 3 seconds (or immediately if the screen is left / re-keyed).
+    LaunchedEffect(alarmRingtone) {
+        val ringtone = alarmRingtone ?: return@LaunchedEffect
+        try {
+            delay(3000)
+        } finally {
+            try {
+                if (ringtone.isPlaying) ringtone.stop()
+            } catch (e: Exception) {
+                Log.e("TimerAlarm", "Error auto-stopping alarm: ${e.message}")
             }
         }
     }
@@ -223,7 +237,7 @@ fun VisualTimerScreen(navController: NavController) {
                 stopAlarm()
                 stopCelebration()
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerTitle = stringResource(R.string.time_visual_timer)
         ) {

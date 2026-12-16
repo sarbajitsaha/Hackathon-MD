@@ -61,6 +61,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 private data class MemoryItemTemplate(
     @DrawableRes val imageRes: Int,
@@ -153,7 +154,7 @@ fun MemoryMatchScreen(navController: NavController) {
             score = earnedStars,
             totalQuestions = totalPairsAllStages,
             onPlayAgain = { restartAll() },
-            onDone = { navController.popBackStack() }
+            onDone = { navController.safePopBackStack() }
         )
     }
 
@@ -215,7 +216,7 @@ fun MemoryMatchScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerContent = {
             TwinkleQuizProgressPill(

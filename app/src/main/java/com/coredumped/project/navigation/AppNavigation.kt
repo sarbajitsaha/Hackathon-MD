@@ -97,11 +97,18 @@ fun AppNavigation(
 
     LaunchedEffect(openRoute) {
         if (openRoute == "idcard") {
-            navController.navigate("home") {
-                popUpTo("splash") { inclusive = true }
-                launchSingleTop = true
+            // Cold start (splash on stack): replace splash with home first.
+            // Warm start (widget tapped while app is open): home is already the root, so don't
+            // push a second copy on top of whatever screen the child is on.
+            val homeOnStack = runCatching { navController.getBackStackEntry("home") }.isSuccess
+            if (!homeOnStack) {
+                navController.navigate("home") {
+                    popUpTo("splash") { inclusive = true }
+                    launchSingleTop = true
+                }
             }
             navController.navigate("idcard") {
+                popUpTo("home")
                 launchSingleTop = true
             }
             onOpenRouteConsumed()

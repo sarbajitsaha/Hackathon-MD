@@ -19,12 +19,16 @@ private const val TUTORIAL_POINTER_ID = -99
 class FluidGLSurfaceView(
     context: Context,
     onSurfaceReady: () -> Unit = {},
-    var onUserTouch: (() -> Unit)? = null
+    var onUserTouch: (() -> Unit)? = null,
+    onUnsupported: () -> Unit = {}
 ) : GLSurfaceView(context) {
 
-    private val fluidRenderer = FluidRenderer(context, onSurfaceReady)
+    private val fluidRenderer = FluidRenderer(context, onSurfaceReady, onUnsupported)
 
     init {
+        // Must be set before the config chooser so EGL picks an ES2-renderable config; without it
+        // strict drivers may hand back an ES1-only config and context creation fails.
+        setEGLContextClientVersion(2)
         setEGLContextFactory(Es3FallbackContextFactory())
         // 8-bit RGBA, 0 depth, 0 stencil — avoids unnecessary offscreen buffers on budget phones
         setEGLConfigChooser(8, 8, 8, 8, 0, 0)

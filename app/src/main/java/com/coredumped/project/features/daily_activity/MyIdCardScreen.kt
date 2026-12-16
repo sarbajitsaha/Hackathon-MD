@@ -85,6 +85,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import com.coredumped.project.common.utils.StudentIdCard
 import com.coredumped.project.widget.IdCardWidgetProvider
 import java.io.File
+import com.coredumped.project.navigation.safePopBackStack
 
 private const val TAG = "MyIdCardScreen"
 
@@ -191,7 +192,7 @@ fun MyIdCardScreen(navController: NavController) {
         TwinkleActivityScaffold(
             onBack = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerTitle = stringResource(R.string.id_card_title),
             endContent = {

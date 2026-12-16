@@ -64,6 +64,8 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
+import com.coredumped.project.navigation.safeNavigate
 
 enum class EmotionType(
     @StringRes val labelRes: Int,
@@ -101,7 +103,7 @@ fun EmotionsScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerContent = {
             Surface(
@@ -135,15 +137,19 @@ fun EmotionsScreen(navController: NavController) {
             }
         }
     ) {
+        // TODO(post-freeze): switching to the Learn tab and back restarts the game and drops score/progress,
+        //  because the game state is `remember`ed inside this child composable, which leaves composition on
+        //  tab switch. Fix: hoist the game state above the tab switch (or use rememberSaveable/a ViewModel).
+        //  Deferred by decision during the v1.2 feature freeze. Same issue in IndianMoneyScreen and TrafficSafetyScreen.
         if (!isQuizMode) {
             EmotionsLearnContent(
                 modifier = Modifier.fillMaxSize(),
-                onOpenBreathing = { navController.navigate("calm_breathing") }
+                onOpenBreathing = { navController.safeNavigate("calm_breathing") }
             )
         } else {
             EmotionsQuizContent(
                 modifier = Modifier.fillMaxSize(),
-                onExit = { navController.popBackStack() }
+                onExit = { navController.safePopBackStack() }
             )
         }
     }

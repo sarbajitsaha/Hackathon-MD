@@ -40,6 +40,8 @@ import com.coredumped.project.R
 import com.coredumped.project.common.components.TwinkleMenuHubScaffold
 import com.coredumped.project.common.components.TwinkleTileCard
 import kotlinx.coroutines.launch
+import com.coredumped.project.navigation.safePopBackStack
+import com.coredumped.project.navigation.safeNavigate
 
 private data class LearningCategoryTile(
     @StringRes val labelRes: Int,
@@ -77,7 +79,7 @@ fun LearningScreen(navController: NavController) {
 
     TwinkleMenuHubScaffold(
         title = stringResource(R.string.category_learning),
-        onBack = { navController.popBackStack() },
+        onBack = { navController.safePopBackStack() },
         endContent = {
             Surface(
                 shape = RoundedCornerShape(24.dp),
@@ -151,7 +153,7 @@ fun LearningScreen(navController: NavController) {
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight(),
-                                onClick = { navController.navigate(category.route) }
+                                onClick = { navController.safeNavigate(category.route) }
                             )
                         }
                         repeat(ROW_SIZE - rowItems.size) {

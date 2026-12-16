@@ -123,6 +123,9 @@ object SpeechHelper {
     /**
      * Speaks a string resource by automatically resolving its bundled cheerful AI MP3
      * (`assets/media/voices/{lang}/{entryName}.mp3`) or falling back to localized TTS.
+     *
+     * @param ignoreMute speak even when the parent has turned Voice off. Only for AAC (Talk board)
+     *   output, which is the child's own voice and must never fail silently.
      */
     fun speakRes(
         context: Context,
@@ -130,6 +133,7 @@ object SpeechHelper {
         vararg formatArgs: Any,
         englishAssetFallback: String? = null,
         voiceKeyOverride: String? = null,
+        ignoreMute: Boolean = false,
         onComplete: (() -> Unit)? = null
     ) {
         val appContext = context.applicationContext
@@ -154,6 +158,7 @@ object SpeechHelper {
             text = text,
             englishAssetFallback = englishAssetFallback,
             voiceKey = key,
+            ignoreMute = ignoreMute,
             onComplete = onComplete
         )
     }
@@ -163,9 +168,10 @@ object SpeechHelper {
         text: String,
         englishAssetFallback: String? = null,
         voiceKey: String? = null,
+        ignoreMute: Boolean = false,
         onComplete: (() -> Unit)? = null
     ) {
-        if (isVoiceMuted(context)) return
+        if (!ignoreMute && isVoiceMuted(context)) return
         val appContext = context.applicationContext
         val lang = getCurrentLanguage(appContext)
         ensureCatalogLoaded(appContext)

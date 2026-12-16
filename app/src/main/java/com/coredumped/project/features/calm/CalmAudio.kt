@@ -50,6 +50,7 @@ import com.coredumped.project.common.components.AppIcons
 import com.coredumped.project.common.components.TwinkleMenuHubScaffold
 import com.coredumped.project.common.components.TwinkleTileCard
 import com.coredumped.project.common.utils.AssetMediaHelper
+import com.coredumped.project.navigation.safePopBackStack
 
 private const val TAG = "CalmAudioScreen"
 
@@ -151,7 +152,7 @@ fun CalmAudioScreen(navController: NavController) {
         title = stringResource(R.string.calm_audio),
         onBack = {
             releasePlayer()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         bottomBar = if (currentPlayer != null && current != null) {
             {

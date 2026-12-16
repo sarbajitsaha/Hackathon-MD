@@ -57,6 +57,7 @@ import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import com.coredumped.project.navigation.safePopBackStack
 
 private val LightGreen = Color(0xFF66BB6A)
 private val DarkGreen = Color(0xFF2E7D32)
@@ -219,7 +220,7 @@ fun Maths1Screen(navController: NavController) {
         TwinkleActivityScaffold(
             onBack = {
                 SpeechHelper.stop()
-                navController.popBackStack()
+                navController.safePopBackStack()
             },
             centerContent = {
                 TwinkleQuizProgressPill(
@@ -310,7 +311,7 @@ fun Maths1Screen(navController: NavController) {
                 score = score,
                 totalQuestions = MAX_PROBLEMS_HARD,
                 onPlayAgain = { resetRound() },
-                onDone = { navController.popBackStack() }
+                onDone = { navController.safePopBackStack() }
             )
         }
     }

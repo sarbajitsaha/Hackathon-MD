@@ -462,15 +462,39 @@ object FluidShaderSources {
     """
 }
 
+/**
+ * Set when any shader fails to compile or link on the current GL context. The renderer checks it
+ * after setup and switches the screen to a static fallback instead of drawing a black/frozen view.
+ * Only touched on the GL thread.
+ */
+internal var shaderSetupFailed = false
+
+/**
+ * GLSL ES 1.00 makes `highp` optional in fragment shaders; Mali-400/450/470 and other budget
+ * ES2 GPUs don't support it and reject any shader that uses it. Query once per call (cheap,
+ * GL-thread only) and downgrade to mediump when unavailable.
+ */
+private fun fragmentHighpSupported(): Boolean {
+    val range = IntArray(2)
+    val precision = IntArray(1)
+    GLES20.glGetShaderPrecisionFormat(GLES20.GL_FRAGMENT_SHADER, GLES20.GL_HIGH_FLOAT, range, 0, precision, 0)
+    return precision[0] > 0
+}
+
 fun compileShader(type: Int, source: String, keywords: List<String>? = null): Int {
-    val fullSource = if (keywords.isNullOrEmpty()) {
+    val precisionSafeSource = if (type == GLES20.GL_FRAGMENT_SHADER && !fragmentHighpSupported()) {
+        source.replace("highp", "mediump")
+    } else {
         source
+    }
+    val fullSource = if (keywords.isNullOrEmpty()) {
+        precisionSafeSource
     } else {
         buildString {
             for (kw in keywords) {
                 append("#define ").append(kw).append('\n')
             }
-            append(source)
+            append(precisionSafeSource)
         }
     }
 
@@ -483,6 +507,7 @@ fun compileShader(type: Int, source: String, keywords: List<String>? = null): In
     if (status[0] == 0) {
         val log = GLES20.glGetShaderInfoLog(shader)
         Log.e(TAG, "Shader compile failed (type=$type): $log")
+        shaderSetupFailed = true
     }
     return shader
 }
@@ -500,6 +525,7 @@ fun createProgram(vertexShader: Int, fragmentShader: Int): Int {
     if (status[0] == 0) {
         val log = GLES20.glGetProgramInfoLog(program)
         Log.e(TAG, "Program link failed: $log")
+        shaderSetupFailed = true
     }
     return program
 }

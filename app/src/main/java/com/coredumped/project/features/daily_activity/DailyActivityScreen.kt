@@ -17,6 +17,8 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.TwinkleMenuHubScaffold
 import com.coredumped.project.common.components.TwinkleTileCard
+import com.coredumped.project.navigation.safePopBackStack
+import com.coredumped.project.navigation.safeNavigate
 
 private data class DailyActivityCategory(
     @StringRes val labelRes: Int,
@@ -39,7 +41,7 @@ fun DailyActivityScreen(navController: NavController) {
 
     TwinkleMenuHubScaffold(
         title = stringResource(R.string.category_daily_activity),
-        onBack = { navController.popBackStack() }
+        onBack = { navController.safePopBackStack() }
     ) {
         Column(
             modifier = Modifier
@@ -62,7 +64,7 @@ fun DailyActivityScreen(navController: NavController) {
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight(),
-                            onClick = { navController.navigate(category.route) }
+                            onClick = { navController.safeNavigate(category.route) }
                         )
                     }
                 }

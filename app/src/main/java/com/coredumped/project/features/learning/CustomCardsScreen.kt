@@ -86,6 +86,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import com.coredumped.project.navigation.safePopBackStack
 
 private const val TAG = "CustomCardsScreen"
 
@@ -202,7 +203,7 @@ fun CustomCardsScreen(navController: NavController) {
     TwinkleActivityScaffold(
         onBack = {
             SpeechHelper.stop()
-            navController.popBackStack()
+            navController.safePopBackStack()
         },
         centerTitle = stringResource(R.string.custom_cards_title),
         endContent = {

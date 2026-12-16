@@ -84,6 +84,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import com.coredumped.project.navigation.safePopBackStack
 
 private const val MAX_ACTIVE_FINGERS = 5
 private const val MAX_UNDO_STROKES = 250
@@ -686,7 +687,7 @@ fun DrawingPadScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start
             ) {
-                TwinkleBarBackButton(onClick = { navController.popBackStack() })
+                TwinkleBarBackButton(onClick = { navController.safePopBackStack() })
             }
 
             // Symmetric 3x3 palette (8 solid colors + Rainbow wheel) with fixed 44.dp slots
