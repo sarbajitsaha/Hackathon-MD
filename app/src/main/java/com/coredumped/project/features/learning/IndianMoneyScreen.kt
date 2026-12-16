@@ -7,7 +7,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,11 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -80,8 +75,8 @@ const val INDIAN_MONEY_ROUNDS = 8
 data class RupeeDenomination(
     val value: Int,
     val isCoin: Boolean,
+    @DrawableRes val imageRes: Int,
     @StringRes val labelRes: Int,
-    val primaryColor: Color,
     val rimColor: Color
 )
 
@@ -113,14 +108,14 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
 }
 
 private val rupeeDenominations = listOf(
-    RupeeDenomination(1, isCoin = true, labelRes = R.string.money_coin_1, primaryColor = Color(0xFFB0BEC5), rimColor = Color(0xFF78909C)),
-    RupeeDenomination(2, isCoin = true, labelRes = R.string.money_coin_2, primaryColor = Color(0xFFCFD8DC), rimColor = Color(0xFF90A4AE)),
-    RupeeDenomination(5, isCoin = true, labelRes = R.string.money_coin_5, primaryColor = Color(0xFFFFD54F), rimColor = Color(0xFFF9A825)),
-    RupeeDenomination(10, isCoin = true, labelRes = R.string.money_coin_10, primaryColor = Color(0xFFFFB74D), rimColor = Color(0xFF90A4AE)),
-    RupeeDenomination(10, isCoin = false, labelRes = R.string.money_note_10, primaryColor = Color(0xFF8D6E63), rimColor = Color(0xFF5D4037)),
-    RupeeDenomination(20, isCoin = false, labelRes = R.string.money_note_20, primaryColor = Color(0xFFC0CA33), rimColor = Color(0xFF827717)),
-    RupeeDenomination(50, isCoin = false, labelRes = R.string.money_note_50, primaryColor = Color(0xFF29B6F6), rimColor = Color(0xFF0277BD)),
-    RupeeDenomination(100, isCoin = false, labelRes = R.string.money_note_100, primaryColor = Color(0xFF9575CD), rimColor = Color(0xFF512DA8))
+    RupeeDenomination(1, isCoin = true, imageRes = R.drawable.rupee_coin_1, labelRes = R.string.money_coin_1, rimColor = Color(0xFF78909C)),
+    RupeeDenomination(2, isCoin = true, imageRes = R.drawable.rupee_coin_2, labelRes = R.string.money_coin_2, rimColor = Color(0xFF78909C)),
+    RupeeDenomination(5, isCoin = true, imageRes = R.drawable.rupee_coin_5, labelRes = R.string.money_coin_5, rimColor = Color(0xFFF9A825)),
+    RupeeDenomination(10, isCoin = true, imageRes = R.drawable.rupee_coin_10, labelRes = R.string.money_coin_10, rimColor = Color(0xFFD4A017)),
+    RupeeDenomination(10, isCoin = false, imageRes = R.drawable.rupee_note_10, labelRes = R.string.money_note_10, rimColor = Color(0xFF6D4C41)),
+    RupeeDenomination(20, isCoin = false, imageRes = R.drawable.rupee_note_20, labelRes = R.string.money_note_20, rimColor = Color(0xFF9E9D24)),
+    RupeeDenomination(50, isCoin = false, imageRes = R.drawable.rupee_note_50, labelRes = R.string.money_note_50, rimColor = Color(0xFF0288D1)),
+    RupeeDenomination(100, isCoin = false, imageRes = R.drawable.rupee_note_100, labelRes = R.string.money_note_100, rimColor = Color(0xFF7E57C2))
 )
 
 @Composable
@@ -574,67 +569,41 @@ private fun DenominationCard(
                 contentAlignment = Alignment.Center
             ) {
                 if (denom.isCoin) {
-                    Canvas(modifier = Modifier.size(if (showFullName) 96.dp else 78.dp)) {
-                        val radius = size.minDimension / 2f
-                        drawCircle(color = denom.rimColor, radius = radius)
-                        drawCircle(color = denom.primaryColor, radius = radius * 0.85f)
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.55f),
-                            radius = radius * 0.72f,
-                            style = Stroke(width = 3f)
-                        )
+                    val coinScale = when (denom.value) {
+                        1 -> 0.84f
+                        2 -> 0.90f
+                        5 -> 0.88f
+                        else -> 0.98f
                     }
-                    Text(
-                        text = "₹${denom.value}",
-                        fontSize = if (showFullName) 26.sp else 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF263238)
+                    Image(
+                        painter = painterResource(id = denom.imageRes),
+                        contentDescription = stringResource(denom.labelRes),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxHeight(coinScale)
                     )
                 } else {
-                    Canvas(
+                    Image(
+                        painter = painterResource(id = denom.imageRes),
+                        contentDescription = stringResource(denom.labelRes),
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .height(if (showFullName) 82.dp else 66.dp)
-                    ) {
-                        drawRoundRect(
-                            color = denom.primaryColor,
-                            cornerRadius = CornerRadius(14f, 14f)
-                        )
-                        drawRoundRect(
-                            color = Color.White.copy(alpha = 0.35f),
-                            topLeft = Offset(8f, 8f),
-                            size = Size(size.width - 16f, size.height - 16f),
-                            cornerRadius = CornerRadius(10f, 10f),
-                            style = Stroke(width = 3f)
-                        )
-                        // White RBI-style security window
-                        drawCircle(
-                            color = Color.White.copy(alpha = 0.32f),
-                            radius = size.height * 0.28f,
-                            center = Offset(size.width * 0.22f, size.height * 0.5f)
-                        )
-                    }
-                    Text(
-                        text = "₹${denom.value}",
-                        fontSize = if (showFullName) 28.sp else 24.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                            .fillMaxSize()
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                            .clip(RoundedCornerShape(6.dp))
                     )
                 }
             }
 
-            if (showFullName) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(denom.labelRes),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF263238),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = if (showFullName) stringResource(denom.labelRes) else "₹${denom.value}",
+                fontSize = 14.sp,
+                fontWeight = if (showFullName) FontWeight.Bold else FontWeight.ExtraBold,
+                color = Color(0xFF263238),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
