@@ -548,10 +548,9 @@ private fun NumberFlashCardBody(
                                         highlightedCount = countNumber
                                         SoundEffects.playPop(context)
                                         val wordRes = FlashCardDeckData.numberWordResources[countNumber - 1]
-                                        SpeechHelper.speak(
+                                        SpeechHelper.speakRes(
                                             context = context,
-                                            text = context.getString(wordRes),
-                                            englishAssetFallback = null
+                                            resId = wordRes
                                         )
                                     },
                                 contentAlignment = Alignment.Center

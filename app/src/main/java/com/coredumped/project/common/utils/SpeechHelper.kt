@@ -1,6 +1,7 @@
 package com.coredumped.project.common.utils
 
 import android.content.Context
+import android.content.res.Configuration
 import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.util.Log
@@ -58,6 +59,17 @@ object SpeechHelper {
         }
     }
 
+    internal fun localizedContext(context: Context, lang: String = getCurrentLanguage(context)): Context {
+        val locale = when (lang.lowercase()) {
+            "bn" -> Locale.forLanguageTag("bn-IN")
+            "hi" -> Locale.forLanguageTag("hi-IN")
+            else -> Locale.forLanguageTag("en-IN")
+        }
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        return context.createConfigurationContext(config)
+    }
+
     @Synchronized
     private fun ensureCatalogLoaded(context: Context) {
         val lang = getCurrentLanguage(context)
@@ -73,7 +85,7 @@ object SpeechHelper {
             textToKeyCache.clear()
             cachedCacheLang = lang
             val files = voiceCatalog[lang].orEmpty()
-            val res = context.resources
+            val res = localizedContext(context, lang).resources
             val pkg = context.packageName
             for (fileName in files) {
                 val key = fileName.removeSuffix(".mp3")
@@ -110,21 +122,25 @@ object SpeechHelper {
 
     /**
      * Speaks a string resource by automatically resolving its bundled cheerful AI MP3
-     * (`assets/media/voices/{lang}/{entryName}.mp3`) or falling back to TTS.
+     * (`assets/media/voices/{lang}/{entryName}.mp3`) or falling back to localized TTS.
      */
     fun speakRes(
         context: Context,
         @StringRes resId: Int,
         vararg formatArgs: Any,
-        englishAssetFallback: String? = null
+        englishAssetFallback: String? = null,
+        voiceKeyOverride: String? = null,
+        onComplete: (() -> Unit)? = null
     ) {
         val appContext = context.applicationContext
+        val lang = getCurrentLanguage(appContext)
+        val locContext = localizedContext(appContext, lang)
         val text = if (formatArgs.isEmpty()) {
-            appContext.getString(resId)
+            locContext.getString(resId)
         } else {
-            appContext.getString(resId, *formatArgs)
+            locContext.getString(resId, *formatArgs)
         }
-        val key = if (formatArgs.isEmpty()) {
+        val key = voiceKeyOverride ?: if (formatArgs.isEmpty()) {
             try {
                 appContext.resources.getResourceEntryName(resId)
             } catch (_: Exception) {
@@ -133,14 +149,21 @@ object SpeechHelper {
         } else {
             null
         }
-        speak(appContext, text, englishAssetFallback = englishAssetFallback, voiceKey = key)
+        speak(
+            context = appContext,
+            text = text,
+            englishAssetFallback = englishAssetFallback,
+            voiceKey = key,
+            onComplete = onComplete
+        )
     }
 
     fun speak(
         context: Context,
         text: String,
         englishAssetFallback: String? = null,
-        voiceKey: String? = null
+        voiceKey: String? = null,
+        onComplete: (() -> Unit)? = null
     ) {
         if (isVoiceMuted(context)) return
         val appContext = context.applicationContext
@@ -148,20 +171,20 @@ object SpeechHelper {
         ensureCatalogLoaded(appContext)
         stopActivePlayer()
 
-        // 1. Check bundled cheerful AI voice clip by explicit key or text reverse lookup
+        // 1. Check bundled cheerful AI voice clip by explicit key or localized text reverse lookup
         val resolvedKey = voiceKey ?: textToKeyCache[text.trim()]
         if (resolvedKey != null) {
             val fileName = "$resolvedKey.mp3"
             if (voiceCatalog[lang]?.contains(fileName) == true) {
-                if (playAssetClip(appContext, "voices/$lang/$fileName")) {
+                if (playAssetClip(appContext, "voices/$lang/$fileName", onComplete)) {
                     return
                 }
             }
         }
 
-        // 2. If there's a dedicated language-neutral asset clip (like a.mp3..z.mp3), play it
-        if (!englishAssetFallback.isNullOrBlank()) {
-            if (playAssetClip(appContext, englishAssetFallback)) {
+        // 2. Only play englishAssetFallback for English mode or language-neutral cards (like a.mp3..z.mp3)
+        if (!englishAssetFallback.isNullOrBlank() && (lang == "en" || resolvedKey == null)) {
+            if (playAssetClip(appContext, englishAssetFallback, onComplete)) {
                 return
             }
         }
@@ -273,7 +296,11 @@ object SpeechHelper {
         }
     }
 
-    private fun playAssetClip(context: Context, assetRelativeToMedia: String): Boolean {
+    private fun playAssetClip(
+        context: Context,
+        assetRelativeToMedia: String,
+        onComplete: (() -> Unit)? = null
+    ): Boolean {
         stopActivePlayer()
         val mp = AssetMediaHelper.createMediaPlayer(context, assetRelativeToMedia) ?: return false
         activePlayer = mp
@@ -282,6 +309,7 @@ object SpeechHelper {
             if (activePlayer === player) {
                 activePlayer = null
             }
+            onComplete?.invoke()
         }
         mp.setOnErrorListener { player, _, _ ->
             player.release()

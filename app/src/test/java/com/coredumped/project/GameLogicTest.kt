@@ -24,6 +24,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import kotlin.random.Random
 
 class GameLogicTest {
@@ -445,5 +446,82 @@ class GameLogicTest {
         assertEquals(listOf("bn", "ben", "en", "eng"), preferredAudioLanguageCodesFor("bn"))
         assertEquals(listOf("hi", "hin", "en", "eng"), preferredAudioLanguageCodesFor("hi"))
         assertEquals(listOf("en", "eng"), preferredAudioLanguageCodesFor("unknown"))
+    }
+
+    @Test
+    fun voiceAssets_haveCompleteParityAcrossEnglishBengaliAndHindi() {
+        val voicesRoot = listOf(
+            File("src/main/assets/media/voices"),
+            File("app/src/main/assets/media/voices")
+        ).firstOrNull { it.isDirectory }
+        assertNotNull("Expected voices assets directory to exist", voicesRoot)
+        val root = voicesRoot!!
+
+        fun listMp3s(lang: String): Map<String, Long> {
+            val dir = File(root, lang)
+            assertTrue("Missing voice directory for $lang", dir.isDirectory)
+            return dir.listFiles { f -> f.isFile && f.name.endsWith(".mp3") }
+                .orEmpty()
+                .associate { it.name to it.length() }
+        }
+
+        val en = listMp3s("en")
+        val bn = listMp3s("bn")
+        val hi = listMp3s("hi")
+
+        assertTrue("Expected at least 217 voice clips per language, got ${en.size}", en.size >= 217)
+        assertEquals("English and Bengali voice packs must have exact 1-to-1 parity", en.keys, bn.keys)
+        assertEquals("English and Hindi voice packs must have exact 1-to-1 parity", en.keys, hi.keys)
+
+        listOf("en" to en, "bn" to bn, "hi" to hi).forEach { (lang, files) ->
+            files.forEach { (name, size) ->
+                assertTrue("Voice file $lang/$name must be non-empty (>500 bytes), was $size", size > 500L)
+            }
+        }
+
+        val requiredKeys = buildList {
+            // Traffic Safety (10)
+            addAll(
+                listOf(
+                    "traffic_car_red_speak", "traffic_car_yellow_speak", "traffic_car_green_speak",
+                    "traffic_human_red_speak", "traffic_human_green_speak",
+                    "traffic_wrong_car_red", "traffic_wrong_car_yellow", "traffic_wrong_car_green",
+                    "traffic_wrong_human_red", "traffic_wrong_human_green"
+                )
+            )
+            // Indian Money Shop Game (28 catalog + 7 change celebrations)
+            addAll(IndianMoneyShopGame().allCatalogQuestions().map { it.voiceKey })
+            addAll(listOf(5, 10, 20, 25, 30, 40, 50).map { "money_change_great_$it" })
+            // Analog Clock Learning (9)
+            addAll((0..8).map { "clock_moment_$it" })
+            // Time Detective (7)
+            addAll(
+                listOf(
+                    "time_detective_wake_up", "time_detective_brush_teeth", "time_detective_wear_id",
+                    "time_detective_go_to_school", "time_detective_eat_lunch",
+                    "time_detective_play", "time_detective_sleep"
+                )
+            )
+            // Finger Paint (15)
+            addAll(
+                listOf(
+                    "paint_color_red", "paint_color_orange", "paint_color_yellow",
+                    "paint_color_green", "paint_color_blue", "paint_color_purple",
+                    "paint_color_pink", "paint_color_brown", "paint_color_rainbow",
+                    "paint_guide_none", "paint_guide_star", "paint_guide_flower",
+                    "paint_guide_fish", "paint_guide_sun", "paint_guide_smiley"
+                )
+            )
+            // Shared Retry & Empty ID Hint (2)
+            add("try_again_gentle")
+            add("id_not_set_hint")
+        }
+
+        requiredKeys.forEach { key ->
+            val file = "$key.mp3"
+            assertTrue("Missing voices/en/$file", file in en)
+            assertTrue("Missing voices/bn/$file", file in bn)
+            assertTrue("Missing voices/hi/$file", file in hi)
+        }
     }
 }

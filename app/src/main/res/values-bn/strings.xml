@@ -265,7 +265,7 @@
     <string name="money_total_solved_format">মোট: ₹%1$d ✓</string>
     <string name="money_tap_for_change">যত টাকা ফেরত পাবে তা ছোঁও!</string>
     <string name="money_tap_for_total">দুটোর দাম যোগ করে টাকা দাও!</string>
-    <string name="money_pay_speak_format">%1$s-এর দাম %2$d টাকা। কয়েন বা নোট ছুঁয়ে দাম দাও!</string>
+    <string name="money_pay_speak_format">%1$s — দাম %2$d টাকা!</string>
     <string name="money_two_items_speak_format">%1$s %2$d টাকা আর %3$s %4$d টাকা। মোট দাম দাও!</string>
     <string name="money_change_speak_format">%1$s-এর দাম %2$d টাকা। তুমি দিলে %3$d টাকা। কত টাকা ফেরত পাবে?</string>
     <string name="money_change_great_format">একদম ঠিক! ₹%1$d ফেরত পাবে!</string>
@@ -354,6 +354,13 @@
     <string name="period_night">রাত</string>
     <string name="when_do_you_do_this">এটা কখন করো?</string>
     <string name="when_do_we_format">আমরা কখন %1$s করি?</string>
+    <string name="time_detective_wake_up">আমরা কখন ঘুম থেকে উঠি?</string>
+    <string name="time_detective_brush_teeth">আমরা কখন দাঁত মাজি?</string>
+    <string name="time_detective_wear_id">আমরা কখন আইডি কার্ড পরি?</string>
+    <string name="time_detective_go_to_school">আমরা কখন স্কুলে যাই?</string>
+    <string name="time_detective_eat_lunch">আমরা কখন দুপুরের খাবার খাই?</string>
+    <string name="time_detective_play">আমরা কখন বন্ধুদের সাথে খেলি?</string>
+    <string name="time_detective_sleep">আমরা কখন ঘুমাই?</string>
     <string name="minutes_format">%1$d মিনিট</string>
     <string name="great_job">দারুণ কাজ!</string>
     <string name="start_button">শুরু</string>

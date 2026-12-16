@@ -206,7 +206,7 @@ fun IQTestScreen(navController: NavController) {
 
     LaunchedEffect(roundIndex, showCelebration) {
         if (!showCelebration) {
-            SpeechHelper.speak(context, context.getString(currentProblem.promptRes))
+            SpeechHelper.speakRes(context, currentProblem.promptRes)
         }
     }
 
@@ -238,7 +238,7 @@ fun IQTestScreen(navController: NavController) {
                     currentProblem = game.generateProblem()
                 } else {
                     showCelebration = true
-                    SpeechHelper.speak(context, context.getString(R.string.well_done_title))
+                    SpeechHelper.speakRes(context, R.string.well_done_title)
                 }
             }
         } else {
@@ -260,7 +260,7 @@ fun IQTestScreen(navController: NavController) {
                 )
             },
             endContent = {
-                TwinkleSpeakerButton(onClick = { SpeechHelper.speak(context, promptText) })
+                TwinkleSpeakerButton(onClick = { SpeechHelper.speakRes(context, currentProblem.promptRes) })
             }
         ) {
             Column(

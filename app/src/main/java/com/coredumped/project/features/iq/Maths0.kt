@@ -190,7 +190,7 @@ fun Maths0Screen(navController: NavController) {
 
     LaunchedEffect(problemIndex, showCelebration) {
         if (!showCelebration) {
-            SpeechHelper.speak(context, context.getString(currentProblem.questionRes))
+            SpeechHelper.speakRes(context, currentProblem.questionRes)
         }
     }
 
@@ -223,7 +223,7 @@ fun Maths0Screen(navController: NavController) {
                     currentProblem = game.generateProblem()
                 } else {
                     showCelebration = true
-                    SpeechHelper.speak(context, context.getString(R.string.well_done_title))
+                    SpeechHelper.speakRes(context, R.string.well_done_title)
                 }
             }
         } else {
@@ -246,7 +246,7 @@ fun Maths0Screen(navController: NavController) {
                 )
             },
             endContent = {
-                TwinkleSpeakerButton(onClick = { SpeechHelper.speak(context, questionText) })
+                TwinkleSpeakerButton(onClick = { SpeechHelper.speakRes(context, currentProblem.questionRes) })
             }
         ) {
             Column(

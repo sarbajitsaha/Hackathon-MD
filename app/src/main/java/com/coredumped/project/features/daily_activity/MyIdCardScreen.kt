@@ -160,7 +160,7 @@ fun MyIdCardScreen(navController: NavController) {
     fun readFullId() {
         SoundEffects.playTap(context)
         if (!cardData.hasAnyDetails()) {
-            SpeechHelper.speak(context, notSetHint)
+            SpeechHelper.speakRes(context, R.string.id_not_set_hint)
             return
         }
         if (hasRecordedName) {
@@ -177,7 +177,11 @@ fun MyIdCardScreen(navController: NavController) {
             )
         } else {
             val summary = cardData.buildSpokenDetails(includeStudentName = true)
-            SpeechHelper.speak(context, summary.ifBlank { notSetHint })
+            if (summary.isBlank()) {
+                SpeechHelper.speakRes(context, R.string.id_not_set_hint)
+            } else {
+                SpeechHelper.speak(context, summary)
+            }
         }
     }
 

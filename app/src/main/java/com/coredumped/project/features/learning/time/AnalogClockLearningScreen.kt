@@ -59,7 +59,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-data class TeachingMoment(val hour: Int, val minute: Int, val period: TimePeriod) {
+data class TeachingMoment(
+    val hour: Int,
+    val minute: Int,
+    val period: TimePeriod,
+    val voiceKey: String
+) {
     fun toMinuteOfDay(): Int = hour * 60 + minute
     fun formatTime(): String {
         if (hour == 24) return "12:00 AM"
@@ -79,15 +84,15 @@ data class TeachingMoment(val hour: Int, val minute: Int, val period: TimePeriod
 }
 
 private val teachingMoments = listOf(
-    TeachingMoment(7, 0, TimePeriod.Morning),
-    TeachingMoment(9, 0, TimePeriod.Morning),
-    TeachingMoment(12, 0, TimePeriod.Afternoon),
-    TeachingMoment(12, 30, TimePeriod.Afternoon),
-    TeachingMoment(15, 0, TimePeriod.Afternoon),
-    TeachingMoment(18, 0, TimePeriod.Evening),
-    TeachingMoment(20, 0, TimePeriod.Night),
-    TeachingMoment(22, 0, TimePeriod.Night),
-    TeachingMoment(24, 0, TimePeriod.Night)
+    TeachingMoment(7, 0, TimePeriod.Morning, "clock_moment_0"),
+    TeachingMoment(9, 0, TimePeriod.Morning, "clock_moment_1"),
+    TeachingMoment(12, 0, TimePeriod.Afternoon, "clock_moment_2"),
+    TeachingMoment(12, 30, TimePeriod.Afternoon, "clock_moment_3"),
+    TeachingMoment(15, 0, TimePeriod.Afternoon, "clock_moment_4"),
+    TeachingMoment(18, 0, TimePeriod.Evening, "clock_moment_5"),
+    TeachingMoment(20, 0, TimePeriod.Night, "clock_moment_6"),
+    TeachingMoment(22, 0, TimePeriod.Night, "clock_moment_7"),
+    TeachingMoment(24, 0, TimePeriod.Night, "clock_moment_8")
 )
 
 fun lerpColor(start: Color, end: Color, fraction: Float): Color {
@@ -157,7 +162,7 @@ fun AnalogClockLearningScreen(navController: NavController) {
     fun speakMoment(moment: TeachingMoment) {
         val periodText = context.getString(moment.period.labelRes)
         val spoken = context.getString(R.string.clock_speak_format, moment.formatSpokenNumber(), periodText)
-        SpeechHelper.speak(context, spoken)
+        SpeechHelper.speak(context, spoken, voiceKey = moment.voiceKey)
     }
 
     DisposableEffect(lifecycleOwner) {

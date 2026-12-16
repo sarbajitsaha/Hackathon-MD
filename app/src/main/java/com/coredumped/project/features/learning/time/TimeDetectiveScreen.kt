@@ -85,8 +85,7 @@ fun TimeDetectiveScreen(navController: NavController) {
             SpeechHelper.speakRes(context, R.string.well_done_title)
         } else {
             current?.let { item ->
-                val prompt = context.getString(R.string.when_do_we_format, context.getString(item.nameRes))
-                SpeechHelper.speak(context, prompt)
+                SpeechHelper.speakRes(context, item.questionRes)
             }
         }
     }
@@ -109,14 +108,13 @@ fun TimeDetectiveScreen(navController: NavController) {
             },
             endContent = if (current != null) {
                 {
-                    val questionPrompt = stringResource(R.string.when_do_we_format, stringResource(current.nameRes))
-                    TwinkleSpeakerButton(onClick = { SpeechHelper.speak(context, questionPrompt) })
+                    TwinkleSpeakerButton(onClick = { SpeechHelper.speakRes(context, current.questionRes) })
                 }
             } else null
         ) {
             if (current != null) {
                 val activityName = stringResource(current.nameRes)
-                val questionPrompt = stringResource(R.string.when_do_we_format, activityName)
+                val questionPrompt = stringResource(current.questionRes)
 
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -147,7 +145,7 @@ fun TimeDetectiveScreen(navController: NavController) {
                                     .fillMaxWidth()
                                     .weight(1f, fill = false)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .clickable { SpeechHelper.speak(context, questionPrompt) },
+                                    .clickable { SpeechHelper.speakRes(context, current.questionRes) },
                                 contentScale = ContentScale.Fit
                             )
 

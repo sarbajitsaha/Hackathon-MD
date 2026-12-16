@@ -85,7 +85,7 @@ fun MyDayScreen(navController: NavController) {
         wrongPeriods = emptySet()
         isMatched = false
         currentItem?.let { item ->
-            SpeechHelper.speak(context, context.getString(item.voiceoverRes))
+            SpeechHelper.speakRes(context, item.voiceoverRes)
         }
     }
 
@@ -98,7 +98,7 @@ fun MyDayScreen(navController: NavController) {
         endContent = if (currentItem != null) {
             {
                 TwinkleSpeakerButton(
-                    onClick = { SpeechHelper.speak(context, context.getString(currentItem.voiceoverRes)) }
+                    onClick = { SpeechHelper.speakRes(context, currentItem.voiceoverRes) }
                 )
             }
         } else null
@@ -135,9 +135,10 @@ fun MyDayScreen(navController: NavController) {
                             selectedPeriod = chosen
                             isMatched = true
                             SoundEffects.playCorrect(context)
-                            SpeechHelper.speak(
+                            SpeechHelper.speakRes(
                                 context,
-                                context.getString(R.string.great_job) + " " + context.getString(item.voiceoverRes)
+                                R.string.great_job,
+                                onComplete = { SpeechHelper.speakRes(context, item.voiceoverRes) }
                             )
                         } else {
                             wrongPeriods = wrongPeriods + chosen
@@ -145,7 +146,7 @@ fun MyDayScreen(navController: NavController) {
                         }
                     },
                     onPlayAudio = {
-                        SpeechHelper.speak(context, context.getString(item.voiceoverRes))
+                        SpeechHelper.speakRes(context, item.voiceoverRes)
                     },
                     onNext = {
                         index = (index + 1) % items.size

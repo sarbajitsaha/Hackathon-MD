@@ -90,6 +90,7 @@ data class ShopItemQuestion(
     @StringRes val itemNameRes: Int,
     @DrawableRes val itemImageRes: Int,
     val priceRupees: Int,
+    val voiceKey: String,
     val targetRupees: Int = priceRupees,
     val givenRupees: Int = 0,
     @DrawableRes val givenNoteImageRes: Int? = null,
@@ -100,17 +101,17 @@ data class ShopItemQuestion(
 
 class IndianMoneyShopGame(private val random: Random = Random.Default) {
     private val paySingleCatalog = listOf(
-        ShopItemQuestion(itemNameRes = R.string.flashcards_eraser, itemImageRes = R.drawable.eraser, priceRupees = 5),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_pencil, itemImageRes = R.drawable.pencil, priceRupees = 7),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_banana, itemImageRes = R.drawable.banana, priceRupees = 10),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_orange, itemImageRes = R.drawable.orange, priceRupees = 12),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_mango, itemImageRes = R.drawable.mango, priceRupees = 15),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_apple, itemImageRes = R.drawable.apple, priceRupees = 20),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_sharpener, itemImageRes = R.drawable.sharpener, priceRupees = 25),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_carrot, itemImageRes = R.drawable.carrot, priceRupees = 30),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_notebook, itemImageRes = R.drawable.notebook, priceRupees = 50),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_scissors, itemImageRes = R.drawable.scissors, priceRupees = 60),
-        ShopItemQuestion(itemNameRes = R.string.flashcards_scale, itemImageRes = R.drawable.scale, priceRupees = 15)
+        ShopItemQuestion(itemNameRes = R.string.flashcards_eraser, itemImageRes = R.drawable.eraser, priceRupees = 5, voiceKey = "money_q_pay_eraser_5"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_pencil, itemImageRes = R.drawable.pencil, priceRupees = 7, voiceKey = "money_q_pay_pencil_7"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_banana, itemImageRes = R.drawable.banana, priceRupees = 10, voiceKey = "money_q_pay_banana_10"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_orange, itemImageRes = R.drawable.orange, priceRupees = 12, voiceKey = "money_q_pay_orange_12"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_mango, itemImageRes = R.drawable.mango, priceRupees = 15, voiceKey = "money_q_pay_mango_15"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_apple, itemImageRes = R.drawable.apple, priceRupees = 20, voiceKey = "money_q_pay_apple_20"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_sharpener, itemImageRes = R.drawable.sharpener, priceRupees = 25, voiceKey = "money_q_pay_sharpener_25"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_carrot, itemImageRes = R.drawable.carrot, priceRupees = 30, voiceKey = "money_q_pay_carrot_30"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_notebook, itemImageRes = R.drawable.notebook, priceRupees = 50, voiceKey = "money_q_pay_notebook_50"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_scissors, itemImageRes = R.drawable.scissors, priceRupees = 60, voiceKey = "money_q_pay_scissors_60"),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_scale, itemImageRes = R.drawable.scale, priceRupees = 15, voiceKey = "money_q_pay_scale_15")
     )
 
     private val getChangeCatalog = listOf(
@@ -119,6 +120,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_eraser,
             itemImageRes = R.drawable.eraser,
             priceRupees = 5,
+            voiceKey = "money_q_change_eraser_5_10",
             targetRupees = 5,
             givenRupees = 10,
             givenNoteImageRes = R.drawable.rupee_note_10
@@ -128,6 +130,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_pencil,
             itemImageRes = R.drawable.pencil,
             priceRupees = 10,
+            voiceKey = "money_q_change_pencil_10_20",
             targetRupees = 10,
             givenRupees = 20,
             givenNoteImageRes = R.drawable.rupee_note_20
@@ -137,6 +140,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_mango,
             itemImageRes = R.drawable.mango,
             priceRupees = 15,
+            voiceKey = "money_q_change_mango_15_20",
             targetRupees = 5,
             givenRupees = 20,
             givenNoteImageRes = R.drawable.rupee_note_20
@@ -146,6 +150,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_banana,
             itemImageRes = R.drawable.banana,
             priceRupees = 10,
+            voiceKey = "money_q_change_banana_10_50",
             targetRupees = 40,
             givenRupees = 50,
             givenNoteImageRes = R.drawable.rupee_note_50
@@ -155,6 +160,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_apple,
             itemImageRes = R.drawable.apple,
             priceRupees = 20,
+            voiceKey = "money_q_change_apple_20_50",
             targetRupees = 30,
             givenRupees = 50,
             givenNoteImageRes = R.drawable.rupee_note_50
@@ -164,6 +170,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_sharpener,
             itemImageRes = R.drawable.sharpener,
             priceRupees = 25,
+            voiceKey = "money_q_change_sharpener_25_50",
             targetRupees = 25,
             givenRupees = 50,
             givenNoteImageRes = R.drawable.rupee_note_50
@@ -173,6 +180,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_carrot,
             itemImageRes = R.drawable.carrot,
             priceRupees = 30,
+            voiceKey = "money_q_change_carrot_30_50",
             targetRupees = 20,
             givenRupees = 50,
             givenNoteImageRes = R.drawable.rupee_note_50
@@ -182,6 +190,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_notebook,
             itemImageRes = R.drawable.notebook,
             priceRupees = 50,
+            voiceKey = "money_q_change_notebook_50_100",
             targetRupees = 50,
             givenRupees = 100,
             givenNoteImageRes = R.drawable.rupee_note_100
@@ -191,6 +200,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_scissors,
             itemImageRes = R.drawable.scissors,
             priceRupees = 60,
+            voiceKey = "money_q_change_scissors_60_100",
             targetRupees = 40,
             givenRupees = 100,
             givenNoteImageRes = R.drawable.rupee_note_100
@@ -200,6 +210,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_scale,
             itemImageRes = R.drawable.scale,
             priceRupees = 80,
+            voiceKey = "money_q_change_scale_80_100",
             targetRupees = 20,
             givenRupees = 100,
             givenNoteImageRes = R.drawable.rupee_note_100
@@ -212,6 +223,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_eraser,
             itemImageRes = R.drawable.eraser,
             priceRupees = 5,
+            voiceKey = "money_q_two_eraser_5_pencil_5",
             targetRupees = 10,
             secondItemNameRes = R.string.flashcards_pencil,
             secondItemImageRes = R.drawable.pencil,
@@ -222,6 +234,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_eraser,
             itemImageRes = R.drawable.eraser,
             priceRupees = 5,
+            voiceKey = "money_q_two_eraser_5_banana_10",
             targetRupees = 15,
             secondItemNameRes = R.string.flashcards_banana,
             secondItemImageRes = R.drawable.banana,
@@ -232,6 +245,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_pencil,
             itemImageRes = R.drawable.pencil,
             priceRupees = 10,
+            voiceKey = "money_q_two_pencil_10_orange_10",
             targetRupees = 20,
             secondItemNameRes = R.string.flashcards_orange,
             secondItemImageRes = R.drawable.orange,
@@ -242,6 +256,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_eraser,
             itemImageRes = R.drawable.eraser,
             priceRupees = 5,
+            voiceKey = "money_q_two_eraser_5_apple_20",
             targetRupees = 25,
             secondItemNameRes = R.string.flashcards_apple,
             secondItemImageRes = R.drawable.apple,
@@ -252,6 +267,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_banana,
             itemImageRes = R.drawable.banana,
             priceRupees = 10,
+            voiceKey = "money_q_two_banana_10_apple_20",
             targetRupees = 30,
             secondItemNameRes = R.string.flashcards_apple,
             secondItemImageRes = R.drawable.apple,
@@ -262,6 +278,7 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_mango,
             itemImageRes = R.drawable.mango,
             priceRupees = 20,
+            voiceKey = "money_q_two_mango_20_apple_20",
             targetRupees = 40,
             secondItemNameRes = R.string.flashcards_apple,
             secondItemImageRes = R.drawable.apple,
@@ -272,12 +289,16 @@ class IndianMoneyShopGame(private val random: Random = Random.Default) {
             itemNameRes = R.string.flashcards_apple,
             itemImageRes = R.drawable.apple,
             priceRupees = 20,
+            voiceKey = "money_q_two_apple_20_carrot_30",
             targetRupees = 50,
             secondItemNameRes = R.string.flashcards_carrot,
             secondItemImageRes = R.drawable.carrot,
             secondPriceRupees = 30
         )
     )
+
+    internal fun allCatalogQuestions(): List<ShopItemQuestion> =
+        paySingleCatalog + getChangeCatalog + buyTwoCatalog
 
     fun generateRounds(count: Int = INDIAN_MONEY_ROUNDS): List<ShopItemQuestion> {
         if (count <= 0) return emptyList()
@@ -484,7 +505,8 @@ private fun speakShopQuestion(context: Context, question: ShopItemQuestion) {
             context,
             R.string.money_pay_speak_format,
             context.getString(question.itemNameRes),
-            question.targetRupees
+            question.targetRupees,
+            voiceKeyOverride = question.voiceKey
         )
         ShopQuestionType.BUY_TWO -> SpeechHelper.speakRes(
             context,
@@ -492,14 +514,16 @@ private fun speakShopQuestion(context: Context, question: ShopItemQuestion) {
             context.getString(question.itemNameRes),
             question.priceRupees,
             context.getString(question.secondItemNameRes ?: question.itemNameRes),
-            question.secondPriceRupees
+            question.secondPriceRupees,
+            voiceKeyOverride = question.voiceKey
         )
         ShopQuestionType.GET_CHANGE -> SpeechHelper.speakRes(
             context,
             R.string.money_change_speak_format,
             context.getString(question.itemNameRes),
             question.priceRupees,
-            question.givenRupees
+            question.givenRupees,
+            voiceKeyOverride = question.voiceKey
         )
     }
 }
@@ -982,7 +1006,12 @@ private fun MoneyShopGameContent(
                         if (!hadMistake) score++
                         SoundEffects.playSuccess(context)
                         if (currentRound.type == ShopQuestionType.GET_CHANGE) {
-                            SpeechHelper.speakRes(context, R.string.money_change_great_format, target)
+                            SpeechHelper.speakRes(
+                                context,
+                                R.string.money_change_great_format,
+                                target,
+                                voiceKeyOverride = "money_change_great_$target"
+                            )
                         } else {
                             SpeechHelper.speakRes(context, R.string.money_exact_great)
                         }
