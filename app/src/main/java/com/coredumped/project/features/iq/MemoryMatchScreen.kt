@@ -56,8 +56,6 @@ import com.coredumped.project.common.components.QuizCelebrationDialog
 import com.coredumped.project.common.components.TwinkleActivityScaffold
 import com.coredumped.project.common.components.TwinkleQuizProgressPill
 import com.coredumped.project.common.components.TwinkleSpeakerButton
-import com.coredumped.project.common.utils.ProgressModules
-import com.coredumped.project.common.utils.ProgressTracker
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
@@ -196,14 +194,6 @@ fun MemoryMatchScreen(navController: NavController) {
                         cards = game.createDeck(memoryStagePairCounts[stageIndex])
                         firstFlippedIndex = null
                     } else {
-                        val finalStars = (totalPairsAllStages - ((totalMoves - totalPairsAllStages).coerceAtLeast(0) / 3))
-                            .coerceIn(4, totalPairsAllStages)
-                        ProgressTracker.recordSession(
-                            context,
-                            ProgressModules.MEMORY_MATCH,
-                            finalStars,
-                            totalPairsAllStages
-                        )
                         showCelebration = true
                     }
                 }

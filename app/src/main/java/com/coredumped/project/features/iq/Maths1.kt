@@ -52,8 +52,6 @@ import com.coredumped.project.common.components.QuizCelebrationDialog
 import com.coredumped.project.common.components.TwinkleActivityScaffold
 import com.coredumped.project.common.components.TwinkleQuizProgressPill
 import com.coredumped.project.common.components.TwinkleSpeakerButton
-import com.coredumped.project.common.utils.ProgressModules
-import com.coredumped.project.common.utils.ProgressTracker
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
@@ -211,12 +209,6 @@ fun Maths1Screen(navController: NavController) {
                 selectedResponse = null
                 currentProblem = game.generateProblem()
             } else {
-                ProgressTracker.recordSession(
-                    context,
-                    ProgressModules.HARD_MATHS,
-                    score,
-                    MAX_PROBLEMS_HARD
-                )
                 showCelebration = true
                 SpeechHelper.speak(context, context.getString(R.string.well_done_title))
             }

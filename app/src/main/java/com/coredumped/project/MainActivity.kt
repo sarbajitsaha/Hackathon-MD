@@ -1,6 +1,7 @@
 package com.coredumped.project
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.LocaleList
 import android.view.WindowManager
@@ -12,6 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,6 +33,12 @@ import com.coredumped.project.navigation.AppNavigation
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_OPEN_ROUTE = "open_route"
+    }
+
+    private var pendingRoute by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -36,6 +46,7 @@ class MainActivity : ComponentActivity() {
         SoundEffects.init(applicationContext)
         SpeechHelper.init(applicationContext)
 
+        pendingRoute = intent?.getStringExtra(EXTRA_OPEN_ROUTE)
         applyImmersiveMode()
 
         setContent {
@@ -45,9 +56,20 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation()
+                    AppNavigation(
+                        openRoute = pendingRoute,
+                        onOpenRouteConsumed = { pendingRoute = null }
+                    )
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN_ROUTE)?.let { route ->
+            pendingRoute = route
         }
     }
 

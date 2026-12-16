@@ -53,9 +53,8 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.QuizCelebrationDialog
 import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.components.TwinkleAutoFitText
 import com.coredumped.project.common.components.TwinkleQuizProgressPill
-import com.coredumped.project.common.utils.ProgressModules
-import com.coredumped.project.common.utils.ProgressTracker
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import java.util.Calendar
@@ -83,7 +82,7 @@ private fun todayKey(): String {
 }
 
 private fun loadCompletedToday(context: Context): Set<String> {
-    val prefs = context.getSharedPreferences("twinkle_progress", Context.MODE_PRIVATE)
+    val prefs = context.getSharedPreferences("twinkle_routine", Context.MODE_PRIVATE)
     val savedDate = prefs.getString("routine_date", "")
     val currentDate = todayKey()
     if (savedDate != currentDate) {
@@ -93,7 +92,7 @@ private fun loadCompletedToday(context: Context): Set<String> {
 }
 
 private fun saveCompletedToday(context: Context, completed: Set<String>) {
-    context.getSharedPreferences("twinkle_progress", Context.MODE_PRIVATE).edit {
+    context.getSharedPreferences("twinkle_routine", Context.MODE_PRIVATE).edit {
         putString("routine_date", todayKey())
         putStringSet("routine_done", completed)
     }
@@ -118,12 +117,6 @@ fun RoutineChecklistScreen(navController: NavController) {
         if (!wasDone) {
             SoundEffects.playCorrect(context)
             if (updated.size == checklistSteps.size) {
-                ProgressTracker.recordSession(
-                    context,
-                    ProgressModules.ROUTINE_CHECKLIST,
-                    checklistSteps.size,
-                    checklistSteps.size
-                )
                 SpeechHelper.speakRes(context, R.string.routine_all_done)
                 showCelebration = true
             } else {
@@ -210,15 +203,16 @@ fun RoutineChecklistScreen(navController: NavController) {
                                                 .clip(RoundedCornerShape(12.dp)),
                                             contentScale = ContentScale.Crop
                                         )
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        TwinkleAutoFitText(
                                             text = stringResource(step.labelRes),
-                                            fontSize = 15.sp,
+                                            maxFontSize = 15.sp,
+                                            singleLineMinFontSize = 11.5.sp,
+                                            minFontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (isDone) Color(0xFF1B5E20) else Color(0xFF1E293B),
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            maxLines = 2,
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
 

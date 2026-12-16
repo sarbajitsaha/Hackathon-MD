@@ -15,12 +15,20 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.coredumped.project.common.utils.AssetMediaHelper
+import com.coredumped.project.common.utils.SpeechHelper
 
 private const val TAG = "VideoPlayerComponent"
 
+internal fun preferredAudioLanguageCodesFor(appLang: String): List<String> = when (appLang.lowercase()) {
+    "bn" -> listOf("bn", "ben", "en", "eng")
+    "hi" -> listOf("hi", "hin", "en", "eng")
+    else -> listOf("en", "eng")
+}
+
 /**
  * Reusable Compose ExoPlayer wrapper for offline videos in `assets/media/`.
- * Handles lifecycle pause/resume, clean asset switching, and resource release.
+ * Handles lifecycle pause/resume, multi-language audio track selection, clean asset switching,
+ * and resource release.
  */
 @Composable
 fun VideoPlayerComponent(
@@ -28,15 +36,22 @@ fun VideoPlayerComponent(
     videoAssetPath: String,
     onPlayerReady: (ExoPlayer) -> Unit = {},
     onRelease: () -> Unit = {},
-    autoPlay: Boolean = true
+    autoPlay: Boolean = true,
+    preferredAudioLanguage: String? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val resolvedAudioLang = preferredAudioLanguage ?: SpeechHelper.getCurrentLanguage(context)
 
-    val exoPlayer = remember(videoAssetPath) {
+    val exoPlayer = remember(videoAssetPath, resolvedAudioLang) {
         ExoPlayer.Builder(context).build().apply {
+            val preferredCodes = preferredAudioLanguageCodesFor(resolvedAudioLang).toTypedArray()
+            trackSelectionParameters = trackSelectionParameters
+                .buildUpon()
+                .setPreferredAudioLanguages(*preferredCodes)
+                .build()
             val uri = AssetMediaHelper.getAssetUri(videoAssetPath)
-            Log.d(TAG, "Loading video from URI: $uri (path: $videoAssetPath)")
+            Log.d(TAG, "Loading video from URI: $uri (path: $videoAssetPath, lang: $resolvedAudioLang)")
             setMediaItem(MediaItem.fromUri(uri))
             prepare()
             playWhenReady = autoPlay

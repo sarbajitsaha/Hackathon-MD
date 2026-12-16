@@ -53,9 +53,15 @@
     <string name="id_read_aloud">आईडी पढ़कर सुनाएँ</string>
     <string name="id_watch_video">वीडियो देखें</string>
     <string name="id_not_set_hint">अभिभावक सेटिंग्स में जानकारी भर सकते हैं</string>
-    <string name="id_default_student">ट्विंकल छात्र</string>
-    <string name="id_default_guardian">अभिभावक / शिक्षक</string>
-    <string name="id_default_address">हावड़ा शिक्षा केंद्र</string>
+    <string name="id_not_set_value">दर्ज नहीं</string>
+    <string name="id_address_hint">घर का पता या स्कूल का नाम</string>
+    <string name="id_take_photo">कैमरा</string>
+    <string name="id_pick_photo">गैलरी</string>
+    <string name="id_record_name">नाम रिकॉर्ड</string>
+    <string name="id_play_name">नाम सुनें</string>
+    <string name="id_pin_widget">विजेट जोड़ें</string>
+    <string name="id_call_btn">कॉल</string>
+    <string name="id_widget_desc">फोटो और अभिभावक के फ़ोन नंबर वाला आपातकालीन आईडी कार्ड</string>
 
     <!-- Calm Module -->
     <string name="calm_fluid">लहर खेल</string>
@@ -70,11 +76,22 @@
     <string name="breathing_cycles_format">साँस: %1$d</string>
     <string name="paint_clear">साफ़ करें</string>
     <string name="paint_undo">पीछे</string>
+    <string name="paint_eraser">रबड़</string>
     <string name="paint_guide_none">मुक्त चित्र</string>
     <string name="paint_guide_star">तारा</string>
-    <string name="paint_guide_heart">दिल</string>
     <string name="paint_guide_flower">फूल</string>
     <string name="paint_guide_fish">मछली</string>
+    <string name="paint_guide_sun">सूरज</string>
+    <string name="paint_guide_smiley">हँसता चेहरा</string>
+    <string name="paint_color_red">लाल</string>
+    <string name="paint_color_orange">नारंगी</string>
+    <string name="paint_color_yellow">पीला</string>
+    <string name="paint_color_green">हरा</string>
+    <string name="paint_color_blue">नीला</string>
+    <string name="paint_color_purple">बैंगनी</string>
+    <string name="paint_color_pink">गुलाबी</string>
+    <string name="paint_color_brown">भूरा</string>
+    <string name="paint_color_rainbow">इंद्रधनुष</string>
     <string name="category_nature_sounds">प्रकृति ध्वनियाँ</string>
     <string name="category_music_sounds">संगीतमय ध्वनियाँ</string>
     <string name="sound_rain">बारिश</string>
@@ -235,19 +252,54 @@
     <string name="money_too_much">ज़्यादा हो गए! साफ़ करके फिर कोशिश करें।</string>
     <string name="money_exact_great">बिल्कुल सही! शाबाश!</string>
     <string name="money_clear_tray">साफ़ करें</string>
+    <string name="money_undo_tray">पीछे</string>
+    <string name="money_mode_pay_badge">दाम दें</string>
+    <string name="money_mode_two_badge">2 चीज़ें</string>
+    <string name="money_mode_change_badge">पैसे वापस</string>
+    <string name="money_price_tag_format">कीमत: ₹%1$d</string>
+    <string name="money_you_gave_format">दिए: ₹%1$d</string>
+    <string name="money_back_selected_format">वापस: ₹%1$d</string>
+    <string name="money_change_prompt_short">वापस मिलेंगे: ₹?</string>
+    <string name="money_change_solved_format">वापस: ₹%1$d ✓</string>
+    <string name="money_total_prompt_format">कुल: ₹%1$d + ₹%2$d = ?</string>
+    <string name="money_total_solved_format">कुल: ₹%1$d ✓</string>
+    <string name="money_tap_for_change">जितने पैसे वापस मिलेंगे उन्हें छूएँ!</string>
+    <string name="money_tap_for_total">दोनों दाम जोड़कर पैसे दें!</string>
+    <string name="money_pay_speak_format">%1$s की कीमत %2$d रुपये है। सिक्के या नोट छूकर पैसे दें!</string>
+    <string name="money_two_items_speak_format">%1$s %2$d रुपये और %3$s %4$d रुपये। कुल पैसे दें!</string>
+    <string name="money_change_speak_format">%1$s की कीमत %2$d रुपये है। आपने %3$d रुपये दिए। कितने रुपये वापस मिलेंगे?</string>
+    <string name="money_change_great_format">बिल्कुल सही! ₹%1$d वापस मिलेंगे!</string>
 
     <!-- Traffic Safety -->
     <string name="traffic_safety_title">सड़क सुरक्षा</string>
-    <string name="traffic_red_title">लाल बत्ती</string>
-    <string name="traffic_red_speak">लाल बत्ती! रुकें और इंतज़ार करें।</string>
-    <string name="traffic_yellow_title">पीली बत्ती</string>
-    <string name="traffic_yellow_speak">पीली बत्ती! ध्यान से देखें और रुकें।</string>
-    <string name="traffic_green_title">हरी बत्ती</string>
-    <string name="traffic_green_speak">हरी बत्ती! गाड़ियाँ रुक गईं, सड़क पार करें!</string>
-    <string name="traffic_stop_btn">रुकें</string>
-    <string name="traffic_cross_btn">सड़क पार करें</string>
+    <string name="traffic_type_car">गाड़ी सिग्नल</string>
+    <string name="traffic_type_human">पैदल सिग्नल</string>
+    <string name="traffic_car_red_title">लाल (गाड़ी)</string>
+    <string name="traffic_car_red_speak">गाड़ियों की लाल बत्ती! गाड़ियों के रुकने का इंतज़ार करें, बाएँ और दाएँ देखें, फिर ज़ेब्रा क्रॉसिंग से सड़क पार करें!</string>
+    <string name="traffic_car_yellow_title">पीली (गाड़ी)</string>
+    <string name="traffic_car_yellow_speak">गाड़ियों की पीली बत्ती! पीली बत्ती पर कभी सड़क पार न करें — गाड़ियाँ तेज़ निकल जाती हैं! फुटपाथ पर रुककर इंतज़ार करें।</string>
+    <string name="traffic_car_green_title">हरी (गाड़ी)</string>
+    <string name="traffic_car_green_speak">गाड़ियों की हरी बत्ती! गाड़ियाँ चल रही हैं। अभी कभी सड़क पार न करें — फुटपाथ पर रुककर इंतज़ार करें!</string>
+    <string name="traffic_human_red_title">लाल इंसान</string>
+    <string name="traffic_human_red_speak">लाल खड़ा इंसान! लाल निशान पर कभी सड़क पार न करें — गाड़ियाँ चल रही हैं। फुटपाथ पर रुककर इंतज़ार करें!</string>
+    <string name="traffic_human_green_title">हरा इंसान</string>
+    <string name="traffic_human_green_speak">हरा चलता इंसान! पहले देखें कि गाड़ियाँ रुक गई हैं, बाएँ और दाएँ देखें, फिर सुरक्षित सड़क पार करें!</string>
+    <string name="traffic_badge_cross">देखकर पार करें</string>
+    <string name="traffic_badge_wait">पार न करें</string>
+    <string name="traffic_stop_btn">✋ रुकें और इंतज़ार करें</string>
+    <string name="traffic_cross_btn">👀 देखकर पार करें</string>
     <string name="traffic_wait_gentle">ध्यान से बत्ती का रंग देखें!</string>
     <string name="traffic_cross_prompt">सिग्नल देखें! अब हमें क्या करना चाहिए?</string>
+    <string name="traffic_step_look_left">👀 बाएँ देखें</string>
+    <string name="traffic_step_look_right">दाएँ देखें 👀</string>
+    <string name="traffic_step_cross_now">🚶 सुरक्षित पार करें!</string>
+    <string name="traffic_scene_do_not_cross">🚫 सड़क पार न करें — रुकें</string>
+    <string name="traffic_scene_never_yellow">🚫 पीली बत्ती पर कभी पार न करें!</string>
+    <string name="traffic_wrong_car_red">गाड़ियों की लाल बत्ती है और गाड़ियाँ रुक गई हैं! बाएँ-दाएँ देखकर \'देखकर पार करें\' दबाएँ।</string>
+    <string name="traffic_wrong_car_yellow">सावधान! पीली बत्ती पर कभी सड़क पार न करें — गाड़ियाँ तेज़ चलती हैं! \'रुकें और इंतज़ार करें\' दबाएँ।</string>
+    <string name="traffic_wrong_car_green">सावधान! गाड़ियों की हरी बत्ती यानी गाड़ियाँ चल रही हैं! \'रुकें और इंतज़ार करें\' दबाएँ।</string>
+    <string name="traffic_wrong_human_red">सावधान! लाल खड़ा इंसान यानी कभी सड़क पार न करें! \'रुकें और इंतज़ार करें\' दबाएँ।</string>
+    <string name="traffic_wrong_human_green">हरा चलता इंसान जल रहा है और गाड़ियाँ रुकी हैं! \'देखकर पार करें\' दबाएँ।</string>
 
     <!-- Emotions -->
     <string name="emotions_title">भावनाएँ</string>
@@ -350,15 +402,6 @@
     <string name="well_done_title">बहुत बढ़िया!</string>
     <string name="stars_earned_format">%1$d / %2$d</string>
     <string name="try_again_gentle">एक और कोशिश करें!</string>
-
-    <!-- Progress Report -->
-    <string name="progress_report_title">प्रगति रिपोर्ट</string>
-    <string name="progress_total_stars_format">कुल सितारे: %1$d</string>
-    <string name="progress_sessions_format">%1$d बार</string>
-    <string name="progress_best_format">सर्वश्रेष्ठ: %1$d%%</string>
-    <string name="progress_no_data">यहाँ प्रगति देखने के लिए कोई खेल या पाठ खेलें!</string>
-    <string name="progress_add_student">नया छात्र</string>
-    <string name="progress_student_name_hint">छात्र का नाम</string>
 
     <!-- Common Controls & Settings -->
     <string name="back_button">वापस</string>

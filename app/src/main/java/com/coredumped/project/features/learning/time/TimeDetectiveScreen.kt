@@ -55,8 +55,6 @@ import com.coredumped.project.common.components.TwinkleActivityScaffold
 import com.coredumped.project.common.components.TwinkleQuizProgressPill
 import com.coredumped.project.common.components.TwinkleSpeakerButton
 import com.coredumped.project.common.components.TwinkleTitlePill
-import com.coredumped.project.common.utils.ProgressModules
-import com.coredumped.project.common.utils.ProgressTracker
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import com.coredumped.project.features.learning.time.data.TimeLearningData
@@ -84,12 +82,6 @@ fun TimeDetectiveScreen(navController: NavController) {
         wrongPeriods = emptySet()
         showCorrect = false
         if (allItems.isNotEmpty() && index >= allItems.size) {
-            ProgressTracker.recordSession(
-                context,
-                ProgressModules.TIME_DETECTIVE,
-                firstTryScore,
-                allItems.size
-            )
             SpeechHelper.speakRes(context, R.string.well_done_title)
         } else {
             current?.let { item ->

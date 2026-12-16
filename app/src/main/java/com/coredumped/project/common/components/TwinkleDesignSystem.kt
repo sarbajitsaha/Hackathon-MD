@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,9 +26,11 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -37,12 +40,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coredumped.project.R
@@ -182,7 +191,9 @@ fun TwinkleQuizProgressPill(
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF334155),
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -233,6 +244,143 @@ fun TwinkleTopBar(
     }
 }
 
+internal fun isNaturalWordBreak(text: String, breakOffset: Int): Boolean {
+    if (breakOffset <= 0 || breakOffset >= text.length) return true
+    val prev = text[breakOffset - 1]
+    val next = text[breakOffset]
+    return prev.isWhitespace() || next.isWhitespace() || prev == '-' || prev == '/'
+}
+
+/**
+ * Synchronous, flicker-free auto-fitting card label for English, Bengali, and Hindi.
+ * Shrinks slightly to fit on 1 line when possible, and wraps cleanly at word boundaries
+ * onto 2 lines on narrow phones or large system font scales so words are never cut off.
+ */
+@Composable
+fun TwinkleAutoFitText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = TwinkleColors.PrimaryText,
+    maxFontSize: TextUnit = 16.sp,
+    singleLineMinFontSize: TextUnit = 12.sp,
+    minFontSize: TextUnit = 10.sp,
+    fontWeight: FontWeight = FontWeight.Bold,
+    textAlign: TextAlign = TextAlign.Center,
+    maxLines: Int = 2
+) {
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val baseStyle = LocalTextStyle.current.merge(
+        TextStyle(
+            fontWeight = fontWeight,
+            textAlign = textAlign,
+            platformStyle = PlatformTextStyle(includeFontPadding = true)
+        )
+    )
+
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        val maxWidthPx = constraints.maxWidth
+        val (chosenSp, chosenMaxLines) = remember(
+            text,
+            maxWidthPx,
+            density.density,
+            density.fontScale,
+            maxFontSize,
+            singleLineMinFontSize,
+            minFontSize,
+            fontWeight,
+            maxLines
+        ) {
+            if (!constraints.hasBoundedWidth || maxWidthPx <= 0 || text.isEmpty()) {
+                maxFontSize.value to 1
+            } else {
+                val safeWidthPx = (maxWidthPx - 4).coerceAtLeast(1)
+                val measureConstraints = Constraints(maxWidth = safeWidthPx)
+                val hasWhitespace = text.any { it.isWhitespace() || it == '-' || it == '/' }
+                val phase1Floor = if (hasWhitespace && maxLines >= 2) {
+                    singleLineMinFontSize.value.coerceAtLeast(minFontSize.value)
+                } else {
+                    minFontSize.value
+                }
+
+                var foundSp: Float? = null
+                var foundLines = 1
+
+                var candidate = maxFontSize.value
+                while (candidate >= phase1Floor - 0.01f) {
+                    val res = textMeasurer.measure(
+                        text = text,
+                        style = baseStyle.copy(
+                            fontSize = candidate.sp,
+                            lineHeight = (candidate * 1.26f).sp
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                        constraints = measureConstraints
+                    )
+                    if (!res.hasVisualOverflow) {
+                        foundSp = candidate
+                        foundLines = 1
+                        break
+                    }
+                    candidate -= 0.5f
+                }
+
+                if (foundSp == null && maxLines >= 2) {
+                    val phase2Start = minOf(maxFontSize.value, singleLineMinFontSize.value + 1.5f)
+                        .coerceAtLeast(minFontSize.value)
+                    candidate = phase2Start
+                    while (candidate >= minFontSize.value - 0.01f) {
+                        val res = textMeasurer.measure(
+                            text = text,
+                            style = baseStyle.copy(
+                                fontSize = candidate.sp,
+                                lineHeight = (candidate * 1.26f).sp
+                            ),
+                            maxLines = maxLines,
+                            softWrap = true,
+                            constraints = measureConstraints
+                        )
+                        if (!res.hasVisualOverflow) {
+                            var cleanBreaks = true
+                            for (lineIdx in 0 until res.lineCount - 1) {
+                                val endOffset = res.getLineEnd(lineIdx, visibleEnd = false)
+                                if (!isNaturalWordBreak(text, endOffset)) {
+                                    cleanBreaks = false
+                                    break
+                                }
+                            }
+                            if (cleanBreaks) {
+                                foundSp = candidate
+                                foundLines = maxLines
+                                break
+                            }
+                        }
+                        candidate -= 0.5f
+                    }
+                }
+
+                (foundSp ?: minFontSize.value) to (if (foundSp != null) foundLines else maxLines)
+            }
+        }
+
+        Text(
+            text = text,
+            color = color,
+            style = baseStyle.copy(
+                fontSize = chosenSp.sp,
+                lineHeight = (chosenSp * 1.26f).sp
+            ),
+            maxLines = chosenMaxLines,
+            softWrap = chosenMaxLines > 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
 /**
  * Single uniform Framed White Tile Card used across every Menu Hub, Audio, and Visual chooser.
  * Full-width rounded artwork fills the upper frame with a crisp bold label below.
@@ -266,7 +414,7 @@ fun TwinkleTileCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(7.dp),
+                .padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -289,24 +437,25 @@ fun TwinkleTileCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (isActive) TwinkleColors.ActiveGreen else Color.Transparent)
-                    .padding(horizontal = 6.dp, vertical = 3.dp),
+                    .padding(horizontal = if (isActive) 5.dp else 2.dp, vertical = 2.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                TwinkleAutoFitText(
                     text = label,
+                    maxFontSize = 16.sp,
+                    singleLineMinFontSize = 12.sp,
+                    minFontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
                     color = if (isActive) Color.White else TwinkleColors.PrimaryText,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

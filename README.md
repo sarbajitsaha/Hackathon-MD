@@ -34,7 +34,7 @@
 Built in collaboration with special-education NGOs (such as **HUPPK in Howrah**) and low-income families across India, every design choice prioritizes real-world accessibility:
 
 - **Runs smoothly on older budget phones** — targets `minSdk = 24` (Android 7.0+) with 2 GB RAM, lightweight Jetpack Compose UI, and a compact **~16.9 MB** release APK.
-- **Works with zero internet** — all trilingual voice prompts, flashcards, calming nature videos, and progress records live locally on-device.
+- **Works with zero internet** — all trilingual voice prompts, flashcards, and calming nature videos live locally on-device.
 - **Designed for non-verbal & early-literacy learners** — large high-contrast visual cards, warm audio narration, non-punitive feedback, and simple 1-tap controls for both students and low-tech parents.
 
 ---
@@ -53,9 +53,9 @@ Quick visual communication for non-verbal children alongside straightforward lan
       <sub>Instant spoken needs: <em>Water, Hungry, Toilet, Hurt/Pain, Too Loud, Tired, Happy, Sad, Help</em>.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/16_settings.jpg" alt="Trilingual Settings & Progress" width="100%" /><br />
+      <img src="docs/screenshots/16_settings.jpg" alt="Trilingual Settings" width="100%" /><br />
       <strong>Parent Settings &amp; Language Switcher</strong><br />
-      <sub>Instant EN / বাংলা / हिंदी switch, Music/Voice/SFX toggles, speech speed, ID Card editor &amp; Progress Report.</sub>
+      <sub>Instant EN / বাংলা / हिंदी switch, Music/Voice/SFX toggles, speech speed &amp; ID Card editor.</sub>
     </td>
   </tr>
 </table>
@@ -165,9 +165,9 @@ Designed to soothe meltdowns, sensory overload, or quiet downtime without ads or
 
 ---
 
-### 5. Cognitive Games & Offline Progress Insights
+### 5. Cognitive Games
 
-Playful, stress-free exercises (**Easy Maths**, **Hard Maths**, **Visual Quiz**, **Memory Match**, and **Basket Sort**) that track stars and accuracy locally in a multi-student **Progress Report** for parents and NGO teachers.
+Playful, stress-free exercises (**Easy Maths**, **Hard Maths**, **Visual Quiz**, **Memory Match**, and **Basket Sort**) with celebratory star rewards and gentle retry prompts.
 
 <table>
   <tr>
@@ -208,14 +208,14 @@ Hackathon-MD/
 │   │   ├── drawable-nodpi/           # Compressed WebP illustrations & 16:9 hub card art
 │   │   └── values/, values-bn/, values-hi/   # Trilingual strings (English, Bengali, Hindi)
 │   └── java/com/coredumped/project/
-│       ├── common/                   # TwinkleDesignSystem, VideoPlayer, SpeechHelper, ProgressTracker, SFX
+│       ├── common/                   # TwinkleDesignSystem, VideoPlayer, SpeechHelper, IdCardStore, SFX
 │       ├── features/
 │       │   ├── calm/                 # CalmScreen, CalmAudio, CalmVideo, Breathing, DrawingPad, PopBubble, fluid/
 │       │   ├── daily_activity/       # Brush, HandWash, Socialize, RoutineChecklist, MyIdCard
 │       │   ├── home/                 # HomeScreen dashboard
 │       │   ├── iq/                   # Maths0, Maths1, IQTest, MemoryMatch, BasketSort
 │       │   ├── learning/             # Flashcards, IndianMoney, TrafficSafety, Emotions, CustomCards, time/
-│       │   ├── settings/             # SettingsScreen, ProgressScreen
+│       │   ├── settings/             # SettingsScreen
 │       │   └── talk/                 # 1-Tap AAC TalkBoardScreen
 │       └── navigation/               # AppNavigation routes
 ├── docs/screenshots/                 # README visual assets (excluded from APK build)

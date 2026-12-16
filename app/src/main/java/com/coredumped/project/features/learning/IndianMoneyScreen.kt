@@ -1,8 +1,8 @@
 package com.coredumped.project.features.learning
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,13 +23,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,8 +61,8 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.QuizCelebrationDialog
 import com.coredumped.project.common.components.TwinkleActivityScaffold
-import com.coredumped.project.common.utils.ProgressModules
-import com.coredumped.project.common.utils.ProgressTracker
+import com.coredumped.project.common.components.TwinkleAutoFitText
+import com.coredumped.project.common.components.TwinkleSpeakerButton
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
@@ -80,30 +79,231 @@ data class RupeeDenomination(
     val rimColor: Color
 )
 
+enum class ShopQuestionType {
+    PAY_SINGLE,
+    BUY_TWO,
+    GET_CHANGE
+}
+
 data class ShopItemQuestion(
+    val type: ShopQuestionType = ShopQuestionType.PAY_SINGLE,
     @StringRes val itemNameRes: Int,
     @DrawableRes val itemImageRes: Int,
-    val targetRupees: Int
+    val priceRupees: Int,
+    val targetRupees: Int = priceRupees,
+    val givenRupees: Int = 0,
+    @DrawableRes val givenNoteImageRes: Int? = null,
+    @StringRes val secondItemNameRes: Int? = null,
+    @DrawableRes val secondItemImageRes: Int? = null,
+    val secondPriceRupees: Int = 0
 )
 
 class IndianMoneyShopGame(private val random: Random = Random.Default) {
-    private val catalog = listOf(
-        ShopItemQuestion(R.string.flashcards_eraser, R.drawable.eraser, 5),
-        ShopItemQuestion(R.string.flashcards_pencil, R.drawable.pencil, 7),
-        ShopItemQuestion(R.string.flashcards_banana, R.drawable.banana, 10),
-        ShopItemQuestion(R.string.flashcards_orange, R.drawable.orange, 12),
-        ShopItemQuestion(R.string.flashcards_mango, R.drawable.mango, 15),
-        ShopItemQuestion(R.string.flashcards_apple, R.drawable.apple, 20),
-        ShopItemQuestion(R.string.flashcards_sharpener, R.drawable.sharpener, 25),
-        ShopItemQuestion(R.string.flashcards_carrot, R.drawable.carrot, 30),
-        ShopItemQuestion(R.string.flashcards_notebook, R.drawable.notebook, 50),
-        ShopItemQuestion(R.string.flashcards_scissors, R.drawable.scissors, 60),
-        ShopItemQuestion(R.string.flashcards_scale, R.drawable.scale, 15)
+    private val paySingleCatalog = listOf(
+        ShopItemQuestion(itemNameRes = R.string.flashcards_eraser, itemImageRes = R.drawable.eraser, priceRupees = 5),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_pencil, itemImageRes = R.drawable.pencil, priceRupees = 7),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_banana, itemImageRes = R.drawable.banana, priceRupees = 10),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_orange, itemImageRes = R.drawable.orange, priceRupees = 12),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_mango, itemImageRes = R.drawable.mango, priceRupees = 15),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_apple, itemImageRes = R.drawable.apple, priceRupees = 20),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_sharpener, itemImageRes = R.drawable.sharpener, priceRupees = 25),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_carrot, itemImageRes = R.drawable.carrot, priceRupees = 30),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_notebook, itemImageRes = R.drawable.notebook, priceRupees = 50),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_scissors, itemImageRes = R.drawable.scissors, priceRupees = 60),
+        ShopItemQuestion(itemNameRes = R.string.flashcards_scale, itemImageRes = R.drawable.scale, priceRupees = 15)
+    )
+
+    private val getChangeCatalog = listOf(
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_eraser,
+            itemImageRes = R.drawable.eraser,
+            priceRupees = 5,
+            targetRupees = 5,
+            givenRupees = 10,
+            givenNoteImageRes = R.drawable.rupee_note_10
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_pencil,
+            itemImageRes = R.drawable.pencil,
+            priceRupees = 10,
+            targetRupees = 10,
+            givenRupees = 20,
+            givenNoteImageRes = R.drawable.rupee_note_20
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_mango,
+            itemImageRes = R.drawable.mango,
+            priceRupees = 15,
+            targetRupees = 5,
+            givenRupees = 20,
+            givenNoteImageRes = R.drawable.rupee_note_20
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_banana,
+            itemImageRes = R.drawable.banana,
+            priceRupees = 10,
+            targetRupees = 40,
+            givenRupees = 50,
+            givenNoteImageRes = R.drawable.rupee_note_50
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_apple,
+            itemImageRes = R.drawable.apple,
+            priceRupees = 20,
+            targetRupees = 30,
+            givenRupees = 50,
+            givenNoteImageRes = R.drawable.rupee_note_50
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_sharpener,
+            itemImageRes = R.drawable.sharpener,
+            priceRupees = 25,
+            targetRupees = 25,
+            givenRupees = 50,
+            givenNoteImageRes = R.drawable.rupee_note_50
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_carrot,
+            itemImageRes = R.drawable.carrot,
+            priceRupees = 30,
+            targetRupees = 20,
+            givenRupees = 50,
+            givenNoteImageRes = R.drawable.rupee_note_50
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_notebook,
+            itemImageRes = R.drawable.notebook,
+            priceRupees = 50,
+            targetRupees = 50,
+            givenRupees = 100,
+            givenNoteImageRes = R.drawable.rupee_note_100
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_scissors,
+            itemImageRes = R.drawable.scissors,
+            priceRupees = 60,
+            targetRupees = 40,
+            givenRupees = 100,
+            givenNoteImageRes = R.drawable.rupee_note_100
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.GET_CHANGE,
+            itemNameRes = R.string.flashcards_scale,
+            itemImageRes = R.drawable.scale,
+            priceRupees = 80,
+            targetRupees = 20,
+            givenRupees = 100,
+            givenNoteImageRes = R.drawable.rupee_note_100
+        )
+    )
+
+    private val buyTwoCatalog = listOf(
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_eraser,
+            itemImageRes = R.drawable.eraser,
+            priceRupees = 5,
+            targetRupees = 10,
+            secondItemNameRes = R.string.flashcards_pencil,
+            secondItemImageRes = R.drawable.pencil,
+            secondPriceRupees = 5
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_eraser,
+            itemImageRes = R.drawable.eraser,
+            priceRupees = 5,
+            targetRupees = 15,
+            secondItemNameRes = R.string.flashcards_banana,
+            secondItemImageRes = R.drawable.banana,
+            secondPriceRupees = 10
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_pencil,
+            itemImageRes = R.drawable.pencil,
+            priceRupees = 10,
+            targetRupees = 20,
+            secondItemNameRes = R.string.flashcards_orange,
+            secondItemImageRes = R.drawable.orange,
+            secondPriceRupees = 10
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_eraser,
+            itemImageRes = R.drawable.eraser,
+            priceRupees = 5,
+            targetRupees = 25,
+            secondItemNameRes = R.string.flashcards_apple,
+            secondItemImageRes = R.drawable.apple,
+            secondPriceRupees = 20
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_banana,
+            itemImageRes = R.drawable.banana,
+            priceRupees = 10,
+            targetRupees = 30,
+            secondItemNameRes = R.string.flashcards_apple,
+            secondItemImageRes = R.drawable.apple,
+            secondPriceRupees = 20
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_mango,
+            itemImageRes = R.drawable.mango,
+            priceRupees = 20,
+            targetRupees = 40,
+            secondItemNameRes = R.string.flashcards_apple,
+            secondItemImageRes = R.drawable.apple,
+            secondPriceRupees = 20
+        ),
+        ShopItemQuestion(
+            type = ShopQuestionType.BUY_TWO,
+            itemNameRes = R.string.flashcards_apple,
+            itemImageRes = R.drawable.apple,
+            priceRupees = 20,
+            targetRupees = 50,
+            secondItemNameRes = R.string.flashcards_carrot,
+            secondItemImageRes = R.drawable.carrot,
+            secondPriceRupees = 30
+        )
     )
 
     fun generateRounds(count: Int = INDIAN_MONEY_ROUNDS): List<ShopItemQuestion> {
-        val shuffled = catalog.shuffled(random)
-        return List(count) { idx -> shuffled[idx % shuffled.size] }
+        if (count <= 0) return emptyList()
+        val payShuffled = paySingleCatalog.shuffled(random)
+        val changeShuffled = getChangeCatalog.shuffled(random)
+        val twoShuffled = buyTwoCatalog.shuffled(random)
+
+        if (count < 3) {
+            return buildList {
+                add(payShuffled[0])
+                if (count == 2) add(changeShuffled[0])
+            }
+        }
+
+        val changeCount = ((count * 3) / 8).coerceAtLeast(1)
+        val twoCount = ((count - changeCount) / 3).coerceAtLeast(1)
+        val payCount = (count - changeCount - twoCount).coerceAtLeast(1)
+
+        val firstRound = payShuffled[0]
+        val remaining = buildList {
+            for (i in 1 until payCount) add(payShuffled[i % payShuffled.size])
+            for (i in 0 until changeCount) add(changeShuffled[i % changeShuffled.size])
+            for (i in 0 until twoCount) add(twoShuffled[i % twoShuffled.size])
+        }.shuffled(random)
+
+        return listOf(firstRound) + remaining
     }
 }
 
@@ -123,6 +323,7 @@ fun IndianMoneyScreen(navController: NavController) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var isShopMode by remember { mutableStateOf(false) }
+    var replayShopSpeech by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -172,14 +373,25 @@ fun IndianMoneyScreen(navController: NavController) {
                     )
                 }
             }
+        },
+        endContent = {
+            if (isShopMode) {
+                TwinkleSpeakerButton(
+                    onClick = {
+                        SoundEffects.playTap(context)
+                        replayShopSpeech?.invoke()
+                    }
+                )
+            }
         }
     ) {
         if (!isShopMode) {
             MoneyLearnContent(modifier = Modifier.fillMaxSize())
         } else {
             MoneyShopGameContent(
-                modifier = Modifier.fillMaxSize(),
-                onExit = { navController.popBackStack() }
+                onExit = { navController.popBackStack() },
+                onReplayActionChanged = { replayShopSpeech = it },
+                modifier = Modifier.fillMaxSize()
             )
         }
     }
@@ -260,10 +472,43 @@ private fun MoneyLearnContent(modifier: Modifier = Modifier) {
     }
 }
 
+private fun defaultPromptResFor(type: ShopQuestionType): Int = when (type) {
+    ShopQuestionType.PAY_SINGLE -> R.string.money_tap_to_pay
+    ShopQuestionType.BUY_TWO -> R.string.money_tap_for_total
+    ShopQuestionType.GET_CHANGE -> R.string.money_tap_for_change
+}
+
+private fun speakShopQuestion(context: Context, question: ShopItemQuestion) {
+    when (question.type) {
+        ShopQuestionType.PAY_SINGLE -> SpeechHelper.speakRes(
+            context,
+            R.string.money_pay_speak_format,
+            context.getString(question.itemNameRes),
+            question.targetRupees
+        )
+        ShopQuestionType.BUY_TWO -> SpeechHelper.speakRes(
+            context,
+            R.string.money_two_items_speak_format,
+            context.getString(question.itemNameRes),
+            question.priceRupees,
+            context.getString(question.secondItemNameRes ?: question.itemNameRes),
+            question.secondPriceRupees
+        )
+        ShopQuestionType.GET_CHANGE -> SpeechHelper.speakRes(
+            context,
+            R.string.money_change_speak_format,
+            context.getString(question.itemNameRes),
+            question.priceRupees,
+            question.givenRupees
+        )
+    }
+}
+
 @Composable
 private fun MoneyShopGameContent(
-    modifier: Modifier = Modifier,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onReplayActionChanged: (() -> Unit) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -274,27 +519,31 @@ private fun MoneyShopGameContent(
     var score by remember { mutableIntStateOf(0) }
     var hadMistake by remember { mutableStateOf(false) }
     var roundSolved by remember { mutableStateOf(false) }
-    var feedbackRes by remember { mutableIntStateOf(R.string.money_tap_to_pay) }
+    var feedbackRes by remember {
+        mutableIntStateOf(defaultPromptResFor(rounds.firstOrNull()?.type ?: ShopQuestionType.PAY_SINGLE))
+    }
     var showCelebration by remember { mutableStateOf(false) }
     val addedValues = remember { mutableStateListOf<Int>() }
 
     val currentRound = rounds.getOrNull(roundIndex)
 
     fun startNewGame() {
-        rounds = game.generateRounds(INDIAN_MONEY_ROUNDS)
+        val freshRounds = game.generateRounds(INDIAN_MONEY_ROUNDS)
+        rounds = freshRounds
         roundIndex = 0
         paidAmount = 0
         score = 0
         hadMistake = false
         roundSolved = false
-        feedbackRes = R.string.money_tap_to_pay
+        feedbackRes = defaultPromptResFor(freshRounds.firstOrNull()?.type ?: ShopQuestionType.PAY_SINGLE)
         addedValues.clear()
         showCelebration = false
     }
 
     LaunchedEffect(roundIndex, rounds) {
-        val target = rounds.getOrNull(roundIndex)?.targetRupees ?: return@LaunchedEffect
-        SpeechHelper.speakRes(context, R.string.money_pay_format, target)
+        val round = rounds.getOrNull(roundIndex) ?: return@LaunchedEffect
+        onReplayActionChanged { speakShopQuestion(context, round) }
+        speakShopQuestion(context, round)
     }
 
     if (showCelebration) {
@@ -311,17 +560,23 @@ private fun MoneyShopGameContent(
     val target = currentRound.targetRupees
     val isOverpaid = paidAmount > target
 
+    val badgePair: Pair<Int, Color> = when (currentRound.type) {
+        ShopQuestionType.PAY_SINGLE -> R.string.money_mode_pay_badge to Color(0xFF2E7D32)
+        ShopQuestionType.BUY_TWO -> R.string.money_mode_two_badge to Color(0xFF00796B)
+        ShopQuestionType.GET_CHANGE -> R.string.money_mode_change_badge to Color(0xFF1565C0)
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left Shop Counter Card
         Card(
             modifier = Modifier
-                .weight(0.38f)
+                .weight(0.40f)
                 .fillMaxHeight(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -330,10 +585,11 @@ private fun MoneyShopGameContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(14.dp),
+                    .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // Row 1: Progress, Question-Type Badge & Score
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -341,47 +597,273 @@ private fun MoneyShopGameContent(
                 ) {
                     Text(
                         text = stringResource(R.string.question_progress_format, roundIndex + 1, INDIAN_MONEY_ROUNDS),
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF455A64)
                     )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = badgePair.second
+                    ) {
+                        Text(
+                            text = stringResource(badgePair.first),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
                     Text(
                         text = "★ $score",
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFFF57F17)
                     )
                 }
 
-                Image(
-                    painter = painterResource(id = currentRound.itemImageRes),
-                    contentDescription = stringResource(currentRound.itemNameRes),
+                // Row 2: Visual Story Area (tappable to replay spoken prompt)
+                Box(
                     modifier = Modifier
-                        .size(84.dp)
-                        .clip(RoundedCornerShape(14.dp)),
-                    contentScale = ContentScale.Fit
-                )
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            SoundEffects.playTap(context)
+                            speakShopQuestion(context, currentRound)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    when (currentRound.type) {
+                        ShopQuestionType.PAY_SINGLE -> {
+                            Image(
+                                painter = painterResource(id = currentRound.itemImageRes),
+                                contentDescription = stringResource(currentRound.itemNameRes),
+                                modifier = Modifier
+                                    .fillMaxHeight(0.86f)
+                                    .size(76.dp)
+                                    .clip(RoundedCornerShape(14.dp)),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+
+                        ShopQuestionType.BUY_TWO -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color(0xFFF8FAFC),
+                                    border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = currentRound.itemImageRes),
+                                            contentDescription = stringResource(currentRound.itemNameRes),
+                                            modifier = Modifier.size(44.dp),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                        Text(
+                                            text = "₹${currentRound.priceRupees}",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFF00695C),
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+
+                                Text(
+                                    text = "+",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF00796B)
+                                )
+
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color(0xFFF8FAFC),
+                                    border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(
+                                                id = currentRound.secondItemImageRes ?: currentRound.itemImageRes
+                                            ),
+                                            contentDescription = stringResource(
+                                                currentRound.secondItemNameRes ?: currentRound.itemNameRes
+                                            ),
+                                            modifier = Modifier.size(44.dp),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                        Text(
+                                            text = "₹${currentRound.secondPriceRupees}",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFF00695C),
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        ShopQuestionType.GET_CHANGE -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color(0xFFFFF3E0),
+                                    border = BorderStroke(1.dp, Color(0xFFFFCC80)),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = currentRound.itemImageRes),
+                                            contentDescription = stringResource(currentRound.itemNameRes),
+                                            modifier = Modifier.size(42.dp),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.money_price_tag_format, currentRound.priceRupees),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFFE65100),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                Text(
+                                    text = "→",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF546E7A)
+                                )
+
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color(0xFFE3F2FD),
+                                    border = BorderStroke(1.dp, Color(0xFF90CAF9)),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(
+                                                id = currentRound.givenNoteImageRes ?: R.drawable.rupee_note_50
+                                            ),
+                                            contentDescription = stringResource(
+                                                R.string.money_you_gave_format,
+                                                currentRound.givenRupees
+                                            ),
+                                            modifier = Modifier
+                                                .height(38.dp)
+                                                .width(68.dp)
+                                                .clip(RoundedCornerShape(4.dp)),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.money_you_gave_format, currentRound.givenRupees),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFF0D47A1),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Row 3: Goal Prompt Pill (never reveals target before solving on BUY_TWO or GET_CHANGE!)
+                val promptBg = when {
+                    roundSolved -> Color(0xFFE8F5E9)
+                    currentRound.type == ShopQuestionType.PAY_SINGLE -> Color(0xFFE8F5E9)
+                    currentRound.type == ShopQuestionType.BUY_TWO -> Color(0xFFE0F2F1)
+                    else -> Color(0xFFE3F2FD)
+                }
+                val promptTextColor = when {
+                    roundSolved -> Color(0xFF1B5E20)
+                    currentRound.type == ShopQuestionType.PAY_SINGLE -> Color(0xFF1B5E20)
+                    currentRound.type == ShopQuestionType.BUY_TWO -> Color(0xFF00695C)
+                    else -> Color(0xFF0D47A1)
+                }
+                val promptText = when (currentRound.type) {
+                    ShopQuestionType.PAY_SINGLE -> stringResource(R.string.money_pay_format, target)
+                    ShopQuestionType.BUY_TWO -> if (roundSolved) {
+                        stringResource(R.string.money_total_solved_format, target)
+                    } else {
+                        stringResource(
+                            R.string.money_total_prompt_format,
+                            currentRound.priceRupees,
+                            currentRound.secondPriceRupees
+                        )
+                    }
+                    ShopQuestionType.GET_CHANGE -> if (roundSolved) {
+                        stringResource(R.string.money_change_solved_format, target)
+                    } else {
+                        stringResource(R.string.money_change_prompt_short)
+                    }
+                }
 
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFFE8F5E9)
+                    shape = RoundedCornerShape(14.dp),
+                    color = promptBg,
+                    modifier = Modifier.clickable {
+                        SoundEffects.playTap(context)
+                        speakShopQuestion(context, currentRound)
+                    }
                 ) {
                     Text(
-                        text = stringResource(R.string.money_pay_format, target),
-                        fontSize = 26.sp,
+                        text = promptText,
+                        fontSize = if (currentRound.type == ShopQuestionType.BUY_TWO && !roundSolved) 16.sp else 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1B5E20),
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                        color = promptTextColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
                     )
                 }
 
+                // Row 4: Selected Amount & Feedback
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.money_paid_format, paidAmount),
-                        fontSize = 20.sp,
+                        text = if (currentRound.type == ShopQuestionType.GET_CHANGE) {
+                            stringResource(R.string.money_back_selected_format, paidAmount)
+                        } else {
+                            stringResource(R.string.money_paid_format, paidAmount)
+                        },
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = when {
                             roundSolved -> Color(0xFF2E7D32)
@@ -389,9 +871,14 @@ private fun MoneyShopGameContent(
                             else -> Color(0xFF37474F)
                         }
                     )
+                    val feedbackText = if (roundSolved && currentRound.type == ShopQuestionType.GET_CHANGE) {
+                        stringResource(R.string.money_change_great_format, target)
+                    } else {
+                        stringResource(feedbackRes)
+                    }
                     Text(
-                        text = stringResource(feedbackRes),
-                        fontSize = 13.sp,
+                        text = feedbackText,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = when {
                             roundSolved -> Color(0xFF2E7D32)
@@ -399,31 +886,75 @@ private fun MoneyShopGameContent(
                             else -> Color(0xFF546E7A)
                         },
                         textAlign = TextAlign.Center,
-                        maxLines = 2
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Button(
-                    onClick = {
-                        if (!roundSolved) {
-                            SoundEffects.playTap(context)
-                            paidAmount = 0
-                            addedValues.clear()
-                            feedbackRes = R.string.money_tap_to_pay
-                        }
-                    },
-                    enabled = paidAmount > 0 && !roundSolved,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isOverpaid) Color(0xFFC62828) else Color(0xFF78909C)
-                    ),
-                    modifier = Modifier.fillMaxWidth()
+                // Row 5: Undo & Clear Action Row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(38.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.money_clear_tray),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
+                    Button(
+                        onClick = {
+                            if (!roundSolved && addedValues.isNotEmpty()) {
+                                SoundEffects.playTap(context)
+                                val last = addedValues.removeAt(addedValues.lastIndex)
+                                paidAmount = (paidAmount - last).coerceAtLeast(0)
+                                feedbackRes = if (paidAmount > target) {
+                                    R.string.money_too_much
+                                } else {
+                                    defaultPromptResFor(currentRound.type)
+                                }
+                            }
+                        },
+                        enabled = addedValues.isNotEmpty() && !roundSolved,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF546E7A)),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.money_undo_tray),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            if (!roundSolved) {
+                                SoundEffects.playTap(context)
+                                paidAmount = 0
+                                addedValues.clear()
+                                feedbackRes = defaultPromptResFor(currentRound.type)
+                            }
+                        },
+                        enabled = paidAmount > 0 && !roundSolved,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isOverpaid) Color(0xFFC62828) else Color(0xFF78909C)
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.money_clear_tray),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -431,7 +962,7 @@ private fun MoneyShopGameContent(
         // Right Denominations Grid (4 Coins on top, 4 Notes on bottom)
         Column(
             modifier = Modifier
-                .weight(0.62f)
+                .weight(0.60f)
                 .fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -450,23 +981,25 @@ private fun MoneyShopGameContent(
                         feedbackRes = R.string.money_exact_great
                         if (!hadMistake) score++
                         SoundEffects.playSuccess(context)
-                        SpeechHelper.speakRes(context, R.string.money_exact_great)
+                        if (currentRound.type == ShopQuestionType.GET_CHANGE) {
+                            SpeechHelper.speakRes(context, R.string.money_change_great_format, target)
+                        } else {
+                            SpeechHelper.speakRes(context, R.string.money_exact_great)
+                        }
+                        val nextDelayMs = if (currentRound.type == ShopQuestionType.GET_CHANGE) 1350L else 1150L
                         scope.launch {
-                            delay(1150)
+                            delay(nextDelayMs)
                             if (roundIndex < INDIAN_MONEY_ROUNDS - 1) {
-                                roundIndex++
+                                val nextIndex = roundIndex + 1
+                                roundIndex = nextIndex
                                 paidAmount = 0
                                 addedValues.clear()
                                 hadMistake = false
                                 roundSolved = false
-                                feedbackRes = R.string.money_tap_to_pay
-                            } else {
-                                ProgressTracker.recordSession(
-                                    context,
-                                    ProgressModules.INDIAN_MONEY,
-                                    score,
-                                    INDIAN_MONEY_ROUNDS
+                                feedbackRes = defaultPromptResFor(
+                                    rounds.getOrNull(nextIndex)?.type ?: ShopQuestionType.PAY_SINGLE
                                 )
+                            } else {
                                 showCelebration = true
                             }
                         }
@@ -595,14 +1128,15 @@ private fun DenominationCard(
             }
 
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            TwinkleAutoFitText(
                 text = if (showFullName) stringResource(denom.labelRes) else "₹${denom.value}",
-                fontSize = 14.sp,
+                maxFontSize = 14.sp,
+                singleLineMinFontSize = 11.sp,
+                minFontSize = 9.5.sp,
                 fontWeight = if (showFullName) FontWeight.Bold else FontWeight.ExtraBold,
                 color = Color(0xFF263238),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxLines = if (showFullName) 2 else 1,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

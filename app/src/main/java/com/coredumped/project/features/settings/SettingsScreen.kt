@@ -48,7 +48,7 @@ import com.coredumped.project.common.components.TwinkleBarBackButton
 import com.coredumped.project.common.components.TwinkleTitlePill
 import com.coredumped.project.common.components.TwinkleTopBar
 import com.coredumped.project.common.utils.BackgroundMusic
-import com.coredumped.project.common.utils.ProgressTracker
+import com.coredumped.project.common.utils.IdCardStore
 import com.coredumped.project.common.utils.SensoryPreferences
 import com.coredumped.project.common.utils.SpeechHelper
 import com.coredumped.project.common.utils.findActivity
@@ -275,38 +275,13 @@ fun SettingsScreen(navController: NavController) {
                     }
                 }
 
-                // Parent tools (Progress Report, Edit ID Card & Exit) shown after initial setup
+                // Parent tools (Edit ID Card & Exit) shown after initial setup
                 if (canPop) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Button(
-                            onClick = { navController.navigate("progress_report") },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF1565C0),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.BarChart,
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.progress_report_title),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1
-                            )
-                        }
-
                         Button(
                             onClick = { showIdDialog = true },
                             modifier = Modifier
@@ -367,10 +342,10 @@ fun SettingsScreen(navController: NavController) {
 
         if (showIdDialog) {
             EditIdCardDialog(
-                initial = remember { ProgressTracker.getIdCard(context) },
+                initial = remember { IdCardStore.getIdCard(context) },
                 onDismiss = { showIdDialog = false },
                 onSave = { updated ->
-                    ProgressTracker.saveIdCard(context, updated)
+                    IdCardStore.saveIdCard(context, updated)
                     showIdDialog = false
                 }
             )

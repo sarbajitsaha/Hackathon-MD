@@ -43,6 +43,7 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.AppIcons
 import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.components.TwinkleAutoFitText
 import com.coredumped.project.common.components.TwinkleSpeakerButton
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.launch
@@ -203,12 +204,15 @@ private fun AacTileCard(
                 fontSize = 36.sp
             )
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
+            TwinkleAutoFitText(
                 text = stringResource(tile.labelRes),
-                fontSize = 20.sp,
+                maxFontSize = 20.sp,
+                singleLineMinFontSize = 13.sp,
+                minFontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF212121),
-                textAlign = TextAlign.Center
+                maxLines = 2,
+                modifier = Modifier.weight(1f, fill = false)
             )
         }
     }

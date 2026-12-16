@@ -78,6 +78,7 @@ import com.coredumped.project.R
 import com.coredumped.project.common.components.AppIcons
 import com.coredumped.project.common.components.ParentGateButton
 import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.components.TwinkleAutoFitText
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.launch
@@ -360,15 +361,16 @@ private fun CustomCardTile(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
+                Spacer(modifier = Modifier.height(4.dp))
+                TwinkleAutoFitText(
                     text = card.label,
-                    fontSize = 18.sp,
+                    maxFontSize = 17.sp,
+                    singleLineMinFontSize = 12.sp,
+                    minFontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF263238),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
+                    maxLines = 2,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

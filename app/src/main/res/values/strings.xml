@@ -53,9 +53,15 @@
     <string name="id_read_aloud">Read My ID</string>
     <string name="id_watch_video">Watch Video</string>
     <string name="id_not_set_hint">Parents can add student details in Settings</string>
-    <string name="id_default_student">Twinkle Student</string>
-    <string name="id_default_guardian">Parent / Teacher</string>
-    <string name="id_default_address">Howrah Learning Center</string>
+    <string name="id_not_set_value">Not set</string>
+    <string name="id_address_hint">Home address or school name</string>
+    <string name="id_take_photo">Camera</string>
+    <string name="id_pick_photo">Gallery</string>
+    <string name="id_record_name">Record Name</string>
+    <string name="id_play_name">Hear Name</string>
+    <string name="id_pin_widget">Add Widget</string>
+    <string name="id_call_btn">Call</string>
+    <string name="id_widget_desc">Emergency Student ID Card with photo and guardian contact</string>
 
     <!-- Calm Module -->
     <string name="calm_fluid">Wave Game</string>
@@ -70,11 +76,22 @@
     <string name="breathing_cycles_format">Breaths: %1$d</string>
     <string name="paint_clear">Clear</string>
     <string name="paint_undo">Undo</string>
+    <string name="paint_eraser">Eraser</string>
     <string name="paint_guide_none">Free Draw</string>
     <string name="paint_guide_star">Star</string>
-    <string name="paint_guide_heart">Heart</string>
     <string name="paint_guide_flower">Flower</string>
     <string name="paint_guide_fish">Fish</string>
+    <string name="paint_guide_sun">Sun</string>
+    <string name="paint_guide_smiley">Happy Face</string>
+    <string name="paint_color_red">Red</string>
+    <string name="paint_color_orange">Orange</string>
+    <string name="paint_color_yellow">Yellow</string>
+    <string name="paint_color_green">Green</string>
+    <string name="paint_color_blue">Blue</string>
+    <string name="paint_color_purple">Purple</string>
+    <string name="paint_color_pink">Pink</string>
+    <string name="paint_color_brown">Brown</string>
+    <string name="paint_color_rainbow">Rainbow</string>
     <string name="category_nature_sounds">Nature Sounds</string>
     <string name="category_music_sounds">Musical Sounds</string>
     <string name="sound_rain">Rain</string>
@@ -235,19 +252,54 @@
     <string name="money_too_much">Too much! Tap Clear and try again.</string>
     <string name="money_exact_great">Exact payment! Great job!</string>
     <string name="money_clear_tray">Clear</string>
+    <string name="money_undo_tray">Undo</string>
+    <string name="money_mode_pay_badge">Pay Price</string>
+    <string name="money_mode_two_badge">2 Items</string>
+    <string name="money_mode_change_badge">Change Back</string>
+    <string name="money_price_tag_format">Price: ₹%1$d</string>
+    <string name="money_you_gave_format">Gave: ₹%1$d</string>
+    <string name="money_back_selected_format">Back: ₹%1$d</string>
+    <string name="money_change_prompt_short">Get Back: ₹?</string>
+    <string name="money_change_solved_format">Get Back: ₹%1$d ✓</string>
+    <string name="money_total_prompt_format">Total: ₹%1$d + ₹%2$d = ?</string>
+    <string name="money_total_solved_format">Total: ₹%1$d ✓</string>
+    <string name="money_tap_for_change">Tap coins or notes you get back!</string>
+    <string name="money_tap_for_total">Add both prices and tap to pay!</string>
+    <string name="money_pay_speak_format">%1$s costs %2$d rupees. Tap coins or notes to pay!</string>
+    <string name="money_two_items_speak_format">%1$s is %2$d rupees, and %3$s is %4$d rupees. Pay the total!</string>
+    <string name="money_change_speak_format">%1$s costs %2$d rupees. You give %3$d rupees. How much should you get back?</string>
+    <string name="money_change_great_format">Right! You get ₹%1$d back!</string>
 
     <!-- Traffic Safety -->
     <string name="traffic_safety_title">Traffic Safety</string>
-    <string name="traffic_red_title">RED</string>
-    <string name="traffic_red_speak">Red light! Stop and wait.</string>
-    <string name="traffic_yellow_title">YELLOW</string>
-    <string name="traffic_yellow_speak">Yellow light! Look carefully and wait.</string>
-    <string name="traffic_green_title">GREEN</string>
-    <string name="traffic_green_speak">Green light! Cars stopped, cross safely!</string>
-    <string name="traffic_stop_btn">WAIT / STOP</string>
-    <string name="traffic_cross_btn">CROSS ROAD</string>
+    <string name="traffic_type_car">Car Signal</string>
+    <string name="traffic_type_human">Walk Signal</string>
+    <string name="traffic_car_red_title">RED (CARS)</string>
+    <string name="traffic_car_red_speak">Red light for cars! Wait for cars to stop, look left and right, then cross on the zebra crossing!</string>
+    <string name="traffic_car_yellow_title">YELLOW (CARS)</string>
+    <string name="traffic_car_yellow_speak">Yellow light for cars! Never cross on yellow — cars often speed up! Stay on the footpath and wait.</string>
+    <string name="traffic_car_green_title">GREEN (CARS)</string>
+    <string name="traffic_car_green_speak">Green light for cars! Cars are moving. Never cross now — stop and wait on the footpath!</string>
+    <string name="traffic_human_red_title">RED PERSON</string>
+    <string name="traffic_human_red_speak">Red standing person! Never cross on red — cars are moving. Stop and wait on the footpath!</string>
+    <string name="traffic_human_green_title">GREEN PERSON</string>
+    <string name="traffic_human_green_speak">Green walking person! Check that cars have stopped, look left and right, then cross safely!</string>
+    <string name="traffic_badge_cross">LOOK &amp; CROSS</string>
+    <string name="traffic_badge_wait">DO NOT CROSS</string>
+    <string name="traffic_stop_btn">✋ STOP &amp; WAIT</string>
+    <string name="traffic_cross_btn">👀 LOOK &amp; CROSS</string>
     <string name="traffic_wait_gentle">Watch closely! Look at the light color.</string>
     <string name="traffic_cross_prompt">Look at the signal! What should we do?</string>
+    <string name="traffic_step_look_left">👀 Look Left</string>
+    <string name="traffic_step_look_right">Look Right 👀</string>
+    <string name="traffic_step_cross_now">🚶 Cross Safely!</string>
+    <string name="traffic_scene_do_not_cross">🚫 DO NOT CROSS — WAIT</string>
+    <string name="traffic_scene_never_yellow">🚫 NEVER CROSS ON YELLOW!</string>
+    <string name="traffic_wrong_car_red">Cars have a red light and have stopped! Look left and right, then tap Look and Cross.</string>
+    <string name="traffic_wrong_car_yellow">Danger! Never cross on yellow — cars speed up! Tap Stop and Wait.</string>
+    <string name="traffic_wrong_car_green">Danger! Green light for cars means cars are moving! Tap Stop and Wait.</string>
+    <string name="traffic_wrong_human_red">Danger! Red standing person means never cross! Tap Stop and Wait.</string>
+    <string name="traffic_wrong_human_green">Green walking person is lit and cars have stopped! Tap Look and Cross.</string>
 
     <!-- Emotions -->
     <string name="emotions_title">Emotions</string>
@@ -350,15 +402,6 @@
     <string name="well_done_title">Well Done!</string>
     <string name="stars_earned_format">%1$d / %2$d</string>
     <string name="try_again_gentle">Try another one!</string>
-
-    <!-- Progress Report -->
-    <string name="progress_report_title">Progress Report</string>
-    <string name="progress_total_stars_format">Total Stars: %1$d</string>
-    <string name="progress_sessions_format">%1$d rounds</string>
-    <string name="progress_best_format">Best: %1$d%%</string>
-    <string name="progress_no_data">Play activities to see student progress charts here!</string>
-    <string name="progress_add_student">Add Student</string>
-    <string name="progress_student_name_hint">Student name</string>
 
     <!-- Common Controls & Settings -->
     <string name="back_button">Back</string>

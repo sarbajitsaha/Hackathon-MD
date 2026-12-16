@@ -51,10 +51,9 @@ import androidx.navigation.NavController
 import com.coredumped.project.R
 import com.coredumped.project.common.components.QuizCelebrationDialog
 import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.components.TwinkleAutoFitText
 import com.coredumped.project.common.components.TwinkleQuizProgressPill
 import com.coredumped.project.common.components.TwinkleSpeakerButton
-import com.coredumped.project.common.utils.ProgressModules
-import com.coredumped.project.common.utils.ProgressTracker
 import com.coredumped.project.common.utils.SoundEffects
 import com.coredumped.project.common.utils.SpeechHelper
 import kotlinx.coroutines.delay
@@ -277,12 +276,6 @@ fun BasketSortScreen(navController: NavController) {
                                             hadMistake = false
                                             solvedCategory = null
                                         } else {
-                                            ProgressTracker.recordSession(
-                                                context,
-                                                ProgressModules.BASKET_SORT,
-                                                score,
-                                                BASKET_SORT_ROUNDS
-                                            )
                                             showCelebration = true
                                         }
                                     }
@@ -317,11 +310,15 @@ fun BasketSortScreen(navController: NavController) {
                                     .clip(RoundedCornerShape(14.dp)),
                                 contentScale = ContentScale.Fit
                             )
-                            Text(
+                            TwinkleAutoFitText(
                                 text = stringResource(category.labelRes),
-                                fontSize = 21.sp,
+                                maxFontSize = 20.sp,
+                                singleLineMinFontSize = 13.sp,
+                                minFontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = category.accentColor
+                                color = category.accentColor,
+                                maxLines = 2,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                         }
                     }

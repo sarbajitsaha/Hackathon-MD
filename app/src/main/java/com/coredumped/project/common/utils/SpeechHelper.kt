@@ -179,7 +179,12 @@ object SpeechHelper {
         speakViaTts(appContext, lang, text)
     }
 
-    fun playLocalFileOrSpeak(context: Context, audioPath: String?, fallbackText: String) {
+    fun playLocalFileOrSpeak(
+        context: Context,
+        audioPath: String?,
+        fallbackText: String,
+        onComplete: (() -> Unit)? = null
+    ) {
         if (isVoiceMuted(context)) return
         val appContext = context.applicationContext
         stopActivePlayer()
@@ -193,10 +198,16 @@ object SpeechHelper {
                         setOnCompletionListener { player ->
                             player.release()
                             if (activePlayer === player) activePlayer = null
+                            onComplete?.invoke()
                         }
                         setOnErrorListener { player, _, _ ->
                             player.release()
                             if (activePlayer === player) activePlayer = null
+                            if (fallbackText.isNotBlank()) {
+                                speak(appContext, fallbackText)
+                            } else {
+                                onComplete?.invoke()
+                            }
                             true
                         }
                         start()
@@ -215,7 +226,11 @@ object SpeechHelper {
                 }
             }
         }
-        speak(appContext, fallbackText)
+        if (fallbackText.isNotBlank()) {
+            speak(appContext, fallbackText)
+        } else {
+            onComplete?.invoke()
+        }
     }
 
     private fun speakViaTts(context: Context, lang: String, text: String) {

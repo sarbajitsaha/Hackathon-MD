@@ -82,16 +82,31 @@ import com.coredumped.project.features.learning.time.MyDayScreen
 import com.coredumped.project.features.learning.time.TimeDetectiveScreen
 import com.coredumped.project.features.learning.time.TimeLearningMenuScreen
 import com.coredumped.project.features.learning.time.VisualTimerScreen
-import com.coredumped.project.features.settings.ProgressScreen
 import com.coredumped.project.features.settings.SettingsScreen
 import com.coredumped.project.features.talk.TalkBoardScreen
 import kotlinx.coroutines.delay
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    openRoute: String? = null,
+    onOpenRouteConsumed: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
+
+    LaunchedEffect(openRoute) {
+        if (openRoute == "idcard") {
+            navController.navigate("home") {
+                popUpTo("splash") { inclusive = true }
+                launchSingleTop = true
+            }
+            navController.navigate("idcard") {
+                launchSingleTop = true
+            }
+            onOpenRouteConsumed()
+        }
+    }
 
     // Play background music only on menu hubs, pausing automatically on interactive learning/calm/quiz screens
     val screensWithMusic = remember {
@@ -156,9 +171,6 @@ fun AppNavigation() {
         }
         animatedComposable("talk_board", animatorScale) {
             TalkBoardScreen(navController = navController)
-        }
-        animatedComposable("progress_report", animatorScale) {
-            ProgressScreen(navController = navController)
         }
         animatedComposable("learning", animatorScale) {
             LearningScreen(navController)

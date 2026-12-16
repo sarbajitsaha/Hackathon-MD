@@ -370,28 +370,6 @@ object AppIcons {
         }
     }
 
-    val BarChart: ImageVector by lazy {
-        icon("BarChart") {
-            path(fill = SolidColor(Color.Black)) {
-                moveTo(4f, 9f)
-                horizontalLineTo(8f)
-                verticalLineTo(20f)
-                horizontalLineTo(4f)
-                close()
-                moveTo(10f, 4f)
-                horizontalLineTo(14f)
-                verticalLineTo(20f)
-                horizontalLineTo(10f)
-                close()
-                moveTo(16f, 13f)
-                horizontalLineTo(20f)
-                verticalLineTo(20f)
-                horizontalLineTo(16f)
-                close()
-            }
-        }
-    }
-
     private fun icon(
         name: String,
         block: ImageVector.Builder.() -> Unit

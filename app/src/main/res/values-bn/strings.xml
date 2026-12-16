@@ -53,9 +53,15 @@
     <string name="id_read_aloud">আইডি পড়ে শোনাও</string>
     <string name="id_watch_video">ভিডিও দেখো</string>
     <string name="id_not_set_hint">অভিভাবকরা সেটিংস থেকে তথ্য যোগ করতে পারেন</string>
-    <string name="id_default_student">টুইঙ্কল শিক্ষার্থী</string>
-    <string name="id_default_guardian">অভিভাবক / শিক্ষক</string>
-    <string name="id_default_address">হাওড়া শিক্ষা কেন্দ্র</string>
+    <string name="id_not_set_value">দেওয়া হয়নি</string>
+    <string name="id_address_hint">বাড়ির ঠিকানা বা স্কুলের নাম</string>
+    <string name="id_take_photo">ক্যামেরা</string>
+    <string name="id_pick_photo">গ্যালারি</string>
+    <string name="id_record_name">নাম রেকর্ড</string>
+    <string name="id_play_name">নাম শোনো</string>
+    <string name="id_pin_widget">উইজেট যোগ</string>
+    <string name="id_call_btn">কল</string>
+    <string name="id_widget_desc">ছবি ও অভিভাবকের ফোন নম্বরসহ জরুরি আইডি কার্ড</string>
 
     <!-- Calm Module -->
     <string name="calm_fluid">ঢেউ খেলা</string>
@@ -70,11 +76,22 @@
     <string name="breathing_cycles_format">শ্বাস: %1$d</string>
     <string name="paint_clear">মুছে ফেলো</string>
     <string name="paint_undo">পেছনে</string>
+    <string name="paint_eraser">ইরেজার</string>
     <string name="paint_guide_none">মুক্ত আঁকা</string>
     <string name="paint_guide_star">তারা</string>
-    <string name="paint_guide_heart">হৃদয়</string>
     <string name="paint_guide_flower">ফুল</string>
     <string name="paint_guide_fish">মাছ</string>
+    <string name="paint_guide_sun">সূর্য</string>
+    <string name="paint_guide_smiley">হাসিমুখ</string>
+    <string name="paint_color_red">লাল</string>
+    <string name="paint_color_orange">কমলা</string>
+    <string name="paint_color_yellow">হলুদ</string>
+    <string name="paint_color_green">সবুজ</string>
+    <string name="paint_color_blue">নীল</string>
+    <string name="paint_color_purple">বেগুনি</string>
+    <string name="paint_color_pink">গোলাপি</string>
+    <string name="paint_color_brown">বাদামি</string>
+    <string name="paint_color_rainbow">রংধনু</string>
     <string name="category_nature_sounds">প্রকৃতির শব্দ</string>
     <string name="category_music_sounds">মিউজিক্যাল সাউন্ড</string>
     <string name="sound_rain">বৃষ্টি</string>
@@ -235,19 +252,54 @@
     <string name="money_too_much">বেশি হয়ে গেছে! মুছে আবার দাও।</string>
     <string name="money_exact_great">একদম ঠিক! খুব ভালো!</string>
     <string name="money_clear_tray">মুছে ফেলো</string>
+    <string name="money_undo_tray">পেছনে</string>
+    <string name="money_mode_pay_badge">দাম দাও</string>
+    <string name="money_mode_two_badge">২টি জিনিস</string>
+    <string name="money_mode_change_badge">টাকা ফেরত</string>
+    <string name="money_price_tag_format">দাম: ₹%1$d</string>
+    <string name="money_you_gave_format">দিলে: ₹%1$d</string>
+    <string name="money_back_selected_format">ফেরত: ₹%1$d</string>
+    <string name="money_change_prompt_short">ফেরত পাবে: ₹?</string>
+    <string name="money_change_solved_format">ফেরত: ₹%1$d ✓</string>
+    <string name="money_total_prompt_format">মোট: ₹%1$d + ₹%2$d = ?</string>
+    <string name="money_total_solved_format">মোট: ₹%1$d ✓</string>
+    <string name="money_tap_for_change">যত টাকা ফেরত পাবে তা ছোঁও!</string>
+    <string name="money_tap_for_total">দুটোর দাম যোগ করে টাকা দাও!</string>
+    <string name="money_pay_speak_format">%1$s-এর দাম %2$d টাকা। কয়েন বা নোট ছুঁয়ে দাম দাও!</string>
+    <string name="money_two_items_speak_format">%1$s %2$d টাকা আর %3$s %4$d টাকা। মোট দাম দাও!</string>
+    <string name="money_change_speak_format">%1$s-এর দাম %2$d টাকা। তুমি দিলে %3$d টাকা। কত টাকা ফেরত পাবে?</string>
+    <string name="money_change_great_format">একদম ঠিক! ₹%1$d ফেরত পাবে!</string>
 
     <!-- Traffic Safety -->
     <string name="traffic_safety_title">রাস্তার নিয়ম</string>
-    <string name="traffic_red_title">লাল আলো</string>
-    <string name="traffic_red_speak">লাল আলো! দাঁড়িয়ে অপেক্ষা করো।</string>
-    <string name="traffic_yellow_title">হলুদ আলো</string>
-    <string name="traffic_yellow_speak">হলুদ আলো! দুদিক দেখে অপেক্ষা করো।</string>
-    <string name="traffic_green_title">সবুজ আলো</string>
-    <string name="traffic_green_speak">সবুজ আলো! গাড়ি থেমেছে, সাবধানে রাস্তা পেরোও!</string>
-    <string name="traffic_stop_btn">থামো</string>
-    <string name="traffic_cross_btn">রাস্তা পেরোও</string>
+    <string name="traffic_type_car">গাড়ির সিগন্যাল</string>
+    <string name="traffic_type_human">মানুষের সিগন্যাল</string>
+    <string name="traffic_car_red_title">লাল (গাড়ি)</string>
+    <string name="traffic_car_red_speak">গাড়ির লাল আলো! গাড়ি থামা পর্যন্ত দাঁড়াও, বাঁদিক ও ডানদিক ভালো করে দেখো, তারপর জেব্রা ক্রসিং দিয়ে রাস্তা পেরোও!</string>
+    <string name="traffic_car_yellow_title">হলুদ (গাড়ি)</string>
+    <string name="traffic_car_yellow_speak">গাড়ির হলুদ আলো! হলুদ আলোয় কখনো রাস্তা পেরোবে না — গাড়ি আরও জোরে ছুটতে পারে! ফুটপাতে দাঁড়িয়ে অপেক্ষা করো।</string>
+    <string name="traffic_car_green_title">সবুজ (গাড়ি)</string>
+    <string name="traffic_car_green_speak">গাড়ির সবুজ আলো! গাড়ি চলছে। এখন কখনো রাস্তা পেরোবে না — ফুটপাতে দাঁড়িয়ে অপেক্ষা করো!</string>
+    <string name="traffic_human_red_title">লাল মানুষ</string>
+    <string name="traffic_human_red_speak">লাল দাঁড়ানো মানুষ! লাল মানুষ জ্বললে কখনো রাস্তা পেরোবে না — গাড়ি চলছে। ফুটপাতে দাঁড়িয়ে অপেক্ষা করো!</string>
+    <string name="traffic_human_green_title">সবুজ মানুষ</string>
+    <string name="traffic_human_green_speak">সবুজ হাঁটা মানুষ! আগে দেখো গাড়ি থেমেছে কি না, বাঁদিক ও ডানদিক দেখে সাবধানে রাস্তা পেরোও!</string>
+    <string name="traffic_badge_cross">দেখে পেরোও</string>
+    <string name="traffic_badge_wait">পার হবে না</string>
+    <string name="traffic_stop_btn">✋ থামো ও অপেক্ষা করো</string>
+    <string name="traffic_cross_btn">👀 দেখে রাস্তা পেরোও</string>
     <string name="traffic_wait_gentle">ভালো করে দেখো! আলোর রঙ কোনটা?</string>
     <string name="traffic_cross_prompt">সিগন্যাল দেখো! এখন কী করব?</string>
+    <string name="traffic_step_look_left">👀 বাঁদিকে দেখো</string>
+    <string name="traffic_step_look_right">ডানদিকে দেখো 👀</string>
+    <string name="traffic_step_cross_now">🚶 সাবধানে পেরোও!</string>
+    <string name="traffic_scene_do_not_cross">🚫 রাস্তা পেরোবে না — থামো</string>
+    <string name="traffic_scene_never_yellow">🚫 হলুদ আলোয় কখনো পার হবে না!</string>
+    <string name="traffic_wrong_car_red">গাড়ির লাল আলো জ্বলছে আর গাড়ি থেমে গেছে! বাঁদিক-ডানদিক দেখে \'দেখে রাস্তা পেরোও\' চাপো।</string>
+    <string name="traffic_wrong_car_yellow">সাবধান! হলুদ আলোয় কখনো রাস্তা পেরোবে না — গাড়ি জোরে ছোটে! \'থামো ও অপেক্ষা করো\' চাপো।</string>
+    <string name="traffic_wrong_car_green">সাবধান! গাড়ির সবুজ আলো মানে গাড়ি চলছে! \'থামো ও অপেক্ষা করো\' চাপো।</string>
+    <string name="traffic_wrong_human_red">সাবধান! লাল দাঁড়ানো মানুষ মানে কখনো রাস্তা পেরোবে না! \'থামো ও অপেক্ষা করো\' চাপো।</string>
+    <string name="traffic_wrong_human_green">সবুজ হাঁটা মানুষ জ্বলছে আর গাড়ি থেমেছে! \'দেখে রাস্তা পেরোও\' চাপো।</string>
 
     <!-- Emotions -->
     <string name="emotions_title">অনুভূতি</string>
@@ -350,15 +402,6 @@
     <string name="well_done_title">খুব ভালো!</string>
     <string name="stars_earned_format">%1$d / %2$d</string>
     <string name="try_again_gentle">আরেকটা চেষ্টা করো!</string>
-
-    <!-- Progress Report -->
-    <string name="progress_report_title">অগ্রগতির রিপোর্ট</string>
-    <string name="progress_total_stars_format">মোট তারা: %1$d</string>
-    <string name="progress_sessions_format">%1$d বার</string>
-    <string name="progress_best_format">সর্বোচ্চ: %1$d%%</string>
-    <string name="progress_no_data">এখানে শিক্ষার্থীর অগ্রগতি দেখতে খেলা বা অধ্যায় শুরু করুন!</string>
-    <string name="progress_add_student">নতুন শিক্ষার্থী</string>
-    <string name="progress_student_name_hint">শিক্ষার্থীর নাম</string>
 
     <!-- Common Controls & Settings -->
     <string name="back_button">ফিরে যাও</string>
