@@ -162,7 +162,7 @@ class FluidRenderer(
         initFramebuffers()
 
         if (isFirstInit) {
-            multipleSplats(Random.nextInt(4, 7))
+            multipleSplats(Random.nextInt(5, 25))
         }
 
         if (!hasNotifiedReady) {
@@ -399,7 +399,14 @@ class FluidRenderer(
                     val pointer = pointers.getOrPut(cmd.id) { FluidPointer(cmd.id) }
                     updatePointerDownData(pointer, cmd.x, cmd.y)
                     if (cmd.id >= 0) {
-                        pokeSplash(pointer.texcoordX, pointer.texcoordY)
+                        // Tap splash and the following drag share one hue so they blend, not whiten
+                        val hue = Random.nextFloat()
+                        pointer.color = hsvToRgb(hue, 1f, 1f).apply {
+                            r *= 0.15f
+                            g *= 0.15f
+                            b *= 0.15f
+                        }
+                        pokeSplash(pointer.texcoordX, pointer.texcoordY, hue)
                     }
                 }
                 is PointerCommand.Move -> {
@@ -649,12 +656,11 @@ class FluidRenderer(
     }
 
     private fun multipleSplats(amount: Int) {
-        val burstMultiplier = if (config.bloom) 1.8f else 1.4f
         for (i in 0 until amount) {
             val color = generateColor()
-            color.r *= burstMultiplier
-            color.g *= burstMultiplier
-            color.b *= burstMultiplier
+            color.r *= 10f
+            color.g *= 10f
+            color.b *= 10f
             val x = Random.nextFloat()
             val y = Random.nextFloat()
             val dx = 1000f * (Random.nextFloat() - 0.5f)
@@ -667,12 +673,14 @@ class FluidRenderer(
      * Emits a colorful 6-way radial splash when a user taps or pokes the screen,
      * rewarding children with motor delays who tap instead of dragging smoothly.
      */
-    private fun pokeSplash(x: Float, y: Float) {
+    private fun pokeSplash(x: Float, y: Float, baseHue: Float) {
         val aspectRatio = surfaceWidth.toFloat() / surfaceHeight.toFloat()
-        val baseHue = Random.nextFloat()
-        val petalScale = if (config.bloom) 0.22f else 0.28f
+        // All petals use (nearly) the same hue: spreading hues around the wheel makes the
+        // overlapping centre add up to white. Petals are also spaced wider and kept dim so
+        // the centre stays a saturated colour (~0.25 peak, similar to a short drag).
+        val petalScale = 0.06f
         val petalCount = 6
-        val baseOffset = 0.024f
+        val baseOffset = 0.035f
         val offsetXScale = if (aspectRatio > 1f) baseOffset / aspectRatio else baseOffset
         val offsetYScale = if (aspectRatio < 1f) baseOffset * aspectRatio else baseOffset
 
@@ -680,7 +688,7 @@ class FluidRenderer(
             val angle = (i.toFloat() / petalCount) * (2f * PI.toFloat())
             val cosA = cos(angle)
             val sinA = sin(angle)
-            val hue = (baseHue + i * 0.16f) % 1f
+            val hue = (baseHue + (i - petalCount / 2) * 0.012f + 1f) % 1f
             val color = hsvToRgb(hue, 1f, 1f).apply {
                 r *= petalScale
                 g *= petalScale
@@ -690,7 +698,7 @@ class FluidRenderer(
             val sy = (y + sinA * offsetYScale).coerceIn(0.01f, 0.99f)
             val dx = cosA * 1300f
             val dy = sinA * 1300f
-            splat(sx, sy, dx, dy, color, radiusMultiplier = 1.35f)
+            splat(sx, sy, dx, dy, color)
         }
     }
 
@@ -778,10 +786,9 @@ class FluidRenderer(
 
     private fun generateColor(): RgbColor {
         val c = hsvToRgb(Random.nextFloat(), 1f, 1f)
-        val brightnessMultiplier = if (config.bloom) 0.16f else 0.28f
-        c.r *= brightnessMultiplier
-        c.g *= brightnessMultiplier
-        c.b *= brightnessMultiplier
+        c.r *= 0.15f
+        c.g *= 0.15f
+        c.b *= 0.15f
         return c
     }
 

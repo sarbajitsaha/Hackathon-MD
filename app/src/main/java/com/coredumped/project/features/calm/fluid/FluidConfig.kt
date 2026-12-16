@@ -15,7 +15,7 @@ enum class DeviceTier {
 data class FluidConfig(
     val simResolution: Int = 128,
     val dyeResolution: Int = 512,
-    val densityDissipation: Float = 1.65f,
+    val densityDissipation: Float = 1f,
     val velocityDissipation: Float = 0.2f,
     val pressure: Float = 0.8f,
     val pressureIterations: Int = 20,
@@ -31,12 +31,12 @@ data class FluidConfig(
     val bloom: Boolean = true,
     val bloomIterations: Int = 8,
     val bloomResolution: Int = 256,
-    val bloomIntensity: Float = 0.20f,
-    val bloomThreshold: Float = 0.75f,
+    val bloomIntensity: Float = 0.8f,
+    val bloomThreshold: Float = 0.6f,
     val bloomSoftKnee: Float = 0.7f,
     val sunrays: Boolean = true,
     val sunraysResolution: Int = 196,
-    val sunraysWeight: Float = 0.40f
+    val sunraysWeight: Float = 1.0f
 )
 
 private val HIGH_END_GPU_REGEX = Regex(

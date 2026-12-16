@@ -121,14 +121,6 @@ object FluidShaderSources {
         void main () {
             vec3 c = texture2D(uTexture, vUv).rgb;
 
-            // Hue-preserving Reinhard tone-mapping caps peak dye smoothly below 0.68
-            // so overlapping waves remain jewel-toned and never blow out to solid white.
-            float peak = max(c.r, max(c.g, c.b));
-            if (peak > 0.0001) {
-                float mappedPeak = (peak * 0.68) / (0.68 + peak);
-                c *= (mappedPeak / peak);
-            }
-
         #ifdef SHADING
             vec3 lc = texture2D(uTexture, vL).rgb;
             vec3 rc = texture2D(uTexture, vR).rgb;
@@ -138,10 +130,10 @@ object FluidShaderSources {
             float dx = length(rc) - length(lc);
             float dy = length(tc) - length(bc);
 
-            vec3 n = normalize(vec3(dx, dy, length(texelSize) * 0.65));
-            vec3 l = normalize(vec3(0.35, 0.45, 0.82));
+            vec3 n = normalize(vec3(dx, dy, length(texelSize)));
+            vec3 l = vec3(0.0, 0.0, 1.0);
 
-            float diffuse = clamp(dot(n, l) + 0.55, 0.42, 1.12);
+            float diffuse = clamp(dot(n, l) + 0.7, 0.7, 1.0);
             c *= diffuse;
         #endif
 
@@ -159,15 +151,11 @@ object FluidShaderSources {
 
         #ifdef BLOOM
             float noise = texture2D(uDithering, vUv * ditherScale).r;
-            noise = (noise * 2.0 - 1.0) / 255.0;
-            bloom = max(bloom + noise, vec3(0.0));
-            c += bloom * 0.45;
+            noise = noise * 2.0 - 1.0;
+            bloom += noise / 255.0;
+            bloom = linearToGamma(bloom);
+            c += bloom;
         #endif
-
-            float outPeak = max(c.r, max(c.g, c.b));
-            if (outPeak > 0.82) {
-                c *= (0.82 / outPeak);
-            }
 
             float a = max(c.r, max(c.g, c.b));
             gl_FragColor = vec4(c, a);
@@ -282,9 +270,7 @@ object FluidShaderSources {
                 illuminationDecay *= Decay;
             }
 
-            float maxSum = 1.0 + 11.203 * weight;
-            float normalized = clamp(color / maxSum, 0.0, 1.0);
-            gl_FragColor = vec4(mix(0.55, 1.0, normalized), 0.0, 0.0, 1.0);
+            gl_FragColor = vec4(color * Exposure, 0.0, 0.0, 1.0);
         }
     """
 
