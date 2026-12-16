@@ -14,6 +14,17 @@ object AssetMediaHelper {
     }
 
     /**
+     * Checks whether a media file exists in assets/media without failing on compressed entries.
+     */
+    fun assetExists(context: Context, filename: String): Boolean {
+        return try {
+            context.assets.open("media/$filename").use { true }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
      * Creates and prepares a MediaPlayer from an asset in assets/media.
      * Equivalent to MediaPlayer.create(context, R.raw.foo)
      */

@@ -1,471 +1,436 @@
 package com.coredumped.project.features.iq
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import android.util.Log
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import kotlin.random.Random // For shuffling questions if needed
+import com.coredumped.project.R
+import com.coredumped.project.common.components.QuizCelebrationDialog
+import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.components.TwinkleQuizProgressPill
+import com.coredumped.project.common.components.TwinkleSpeakerButton
+import com.coredumped.project.common.utils.ProgressModules
+import com.coredumped.project.common.utils.ProgressTracker
+import com.coredumped.project.common.utils.SoundEffects
+import com.coredumped.project.common.utils.SpeechHelper
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.random.Random
 
-// --- Data Structures and Game Logic for IQ Test ---
+private const val VISUAL_IQ_ROUNDS = 10
 
-class IQTestGame {
-    private var score = 0
-    private var currentProblemInternal: Problem? = null
-    private var allQuestions: List<Problem> = emptyList()
-    private var currentQuestionIndex = -1
+enum class VisualIQType {
+    PATTERN,
+    ODD_ONE_OUT,
+    SAME_COUNT
+}
 
-    val currentProblem: Problem?
-        get() = currentProblemInternal
+data class VisualOption(
+    @DrawableRes val imageRes: Int,
+    val count: Int = 1
+)
 
-    // IQ Problem data class
-    data class Problem(
-        val id: Int,
-        val questionText: String,
-        val options: List<String>,
-        val correctAnswer: String
+data class VisualIQProblem(
+    val type: VisualIQType,
+    @StringRes val promptRes: Int,
+    val promptImages: List<Int>,
+    val options: List<VisualOption>,
+    val correctOptionIndex: Int
+)
+
+/**
+ * 100% visual cognitive game designed for non-literate students (5-13 yrs, 5-7 yr cognitive age).
+ * Reuses existing app drawables (0 KB added APK size) across 3 puzzle types:
+ * - ABAB / AABB Picture Pattern Completion
+ * - Category Odd-One-Out
+ * - Concrete 1-to-1 Quantity Matching
+ */
+class VisualIQGame(private val random: Random = Random.Default) {
+    private val categories: List<List<Int>> = listOf(
+        listOf(R.drawable.apple, R.drawable.banana, R.drawable.mango, R.drawable.orange),
+        listOf(R.drawable.lion, R.drawable.tiger, R.drawable.elephant, R.drawable.dog, R.drawable.cat),
+        listOf(R.drawable.car, R.drawable.bus, R.drawable.train, R.drawable.bike, R.drawable.auto),
+        listOf(R.drawable.pencil, R.drawable.eraser, R.drawable.notebook, R.drawable.scissors),
+        listOf(R.drawable.circle, R.drawable.square, R.drawable.rectangle, R.drawable.triangle)
     )
+    private val allItems: List<Int> = categories.flatten()
+    private val countableObjectItems: List<Int> = categories.take(4).flatten()
 
-    init {
-        loadQuestions()
-        allQuestions = allQuestions.shuffled(Random) // Shuffle questions once on init
+    private var score = 0
+
+    fun generateProblem(forcedType: VisualIQType? = null): VisualIQProblem {
+        val type = forcedType ?: VisualIQType.entries[random.nextInt(VisualIQType.entries.size)]
+        return when (type) {
+            VisualIQType.PATTERN -> generatePatternProblem()
+            VisualIQType.ODD_ONE_OUT -> generateOddOneOutProblem()
+            VisualIQType.SAME_COUNT -> generateSameCountProblem()
+        }
     }
 
-    private fun loadQuestions() {
-        allQuestions = listOf(
-            Problem(
-                id = 1,
-                questionText = "Which number logically follows this series?\n4, 6, 9, 6, 14, 6, ...",
-                options = listOf("6", "17", "19", "21"),
-                correctAnswer = "19"
-            ),
-            Problem(
-                id = 2,
-                questionText = "Book is to Reading as Fork is to:",
-                options = listOf("Drawing", "Writing", "Stirring", "Eating"),
-                correctAnswer = "Eating"
-            ),
-            Problem(
-                id = 3,
-                questionText = "What is the missing number in the sequence?\n3, 7, 16, 35, ?, 153",
-                options = listOf("70", "74", "78", "82"),
-                correctAnswer = "74"
-            ),
-            Problem(
-                id = 4,
-                questionText = "Which one of the five is least like the other four? (Select the odd one out)",
-                options = listOf("Dog", "Mouse", "Lion", "Snake"),
-                correctAnswer = "Snake"
-            ),
-            Problem(
-                id = 5,
-                questionText = "A man walks 5 km South, then 4 km West, then 5 km North. How far is he from his starting point?",
-                options = listOf("0 km", "4 km", "5 km", "9 km"),
-                correctAnswer = "4 km"
-            ),
-            Problem(
-                id = 6,
-                questionText = "If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops definitely Lazzies?",
-                options = listOf("Yes", "No", "Maybe", "Not enough info"),
-                correctAnswer = "Yes"
-            ),
-            Problem(
-                id = 7,
-                questionText = "Which letter does not belong in this series: A, C, F, J, O, ?",
-                options = listOf("S", "T", "U", "V"),
-                correctAnswer = "U"
-            )
+    private fun generatePatternProblem(): VisualIQProblem {
+        val picked = allItems.shuffled(random).take(3)
+        val itemA = picked[0]
+        val itemB = picked[1]
+        val distractor = picked[2]
+
+        val isABAB = random.nextBoolean()
+        val sequence = if (isABAB) {
+            listOf(itemA, itemB, itemA, itemB)
+        } else {
+            listOf(itemA, itemA, itemB, itemB)
+        }
+        val expectedNext = itemA
+
+        val optionImages = listOf(expectedNext, itemB, distractor).shuffled(random)
+        val correctIndex = optionImages.indexOf(expectedNext)
+
+        return VisualIQProblem(
+            type = VisualIQType.PATTERN,
+            promptRes = R.string.iq_pattern_prompt,
+            promptImages = sequence,
+            options = optionImages.map { VisualOption(it) },
+            correctOptionIndex = correctIndex
         )
     }
 
-    fun generateNextQuestion(): Problem? {
-        currentQuestionIndex++
-        return if (currentQuestionIndex < allQuestions.size) {
-            currentProblemInternal = allQuestions[currentQuestionIndex]
-            currentProblemInternal
-        } else {
-            currentProblemInternal = null
-            null
-        }
+    private fun generateOddOneOutProblem(): VisualIQProblem {
+        val catIndices = categories.indices.shuffled(random)
+        val majorityCat = categories[catIndices[0]].shuffled(random).take(3)
+        val oddItem = categories[catIndices[1]].random(random)
+
+        val combined = (majorityCat + oddItem).shuffled(random)
+        val correctIndex = combined.indexOf(oddItem)
+
+        return VisualIQProblem(
+            type = VisualIQType.ODD_ONE_OUT,
+            promptRes = R.string.iq_odd_one_out_prompt,
+            promptImages = emptyList(),
+            options = combined.map { VisualOption(it) },
+            correctOptionIndex = correctIndex
+        )
     }
 
-    fun checkAnswer(selectedOption: String): Boolean {
-        val isCorrect = selectedOption == currentProblemInternal?.correctAnswer
-        if (isCorrect) {
-            score++
-        }
-        return isCorrect
+    private fun generateSameCountProblem(): VisualIQProblem {
+        val targetCount = random.nextInt(2, 6) // 2..5
+        val countPool = (1..6).filter { it != targetCount }.shuffled(random).take(2)
+        val optionCounts = (listOf(targetCount) + countPool).shuffled(random)
+        val correctIndex = optionCounts.indexOf(targetCount)
+
+        val pickedImages = countableObjectItems.shuffled(random).take(2)
+        val promptItem = pickedImages[0]
+        val optionItem = pickedImages[1]
+
+        return VisualIQProblem(
+            type = VisualIQType.SAME_COUNT,
+            promptRes = R.string.iq_same_count_prompt,
+            promptImages = List(targetCount) { promptItem },
+            options = optionCounts.map { VisualOption(optionItem, count = it) },
+            correctOptionIndex = correctIndex
+        )
+    }
+
+    fun recordFirstTryCorrect() {
+        score++
     }
 
     fun getScore(): Int = score
-    fun getTotalQuestions(): Int = allQuestions.size
 
-    fun resetGame() {
+    fun reset() {
         score = 0
-        currentQuestionIndex = -1
-        currentProblemInternal = null
-        allQuestions = allQuestions.shuffled(Random)
     }
 }
-
-private const val IQ_TAG = "IQTestScreen"
 
 @Composable
 fun IQTestScreen(navController: NavController) {
-    val game = remember { IQTestGame() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val game = remember { VisualIQGame() }
 
-    var currentProblemState by remember { mutableStateOf<IQTestGame.Problem?>(null) }
-    var score by remember { mutableIntStateOf(game.getScore()) }
-    var isAnswerSubmitted by remember { mutableStateOf(false) }
-    var selectedOption by remember { mutableStateOf<String?>(null) }
-    var currentQuestionNumber by remember { mutableIntStateOf(0) }
+    var currentProblem by remember { mutableStateOf(game.generateProblem()) }
+    var roundIndex by remember { mutableIntStateOf(0) }
+    var score by remember { mutableIntStateOf(0) }
+    var wrongIndices by remember { mutableStateOf(emptySet<Int>()) }
+    var solved by remember { mutableStateOf(false) }
+    var showCelebration by remember { mutableStateOf(false) }
 
-    var showResultsDialog by remember { mutableStateOf(false) }
+    val promptText = stringResource(currentProblem.promptRes)
 
-    LaunchedEffect(Unit) {
-        currentProblemState = game.generateNextQuestion()
-        if (currentProblemState != null) { // Only set question number if a question is loaded
-            currentQuestionNumber = 1
-        }
-        Log.d(IQ_TAG, "IQ Test Screen initialized. First problem: ${currentProblemState?.questionText}")
+    DisposableEffect(Unit) {
+        onDispose { SpeechHelper.stop() }
     }
 
-    fun handleNextQuestion() {
-        currentProblemState = game.generateNextQuestion()
-        if (currentProblemState != null) {
-            isAnswerSubmitted = false
-            selectedOption = null
-            currentQuestionNumber++
-            Log.d(IQ_TAG, "Next question requested: ${currentProblemState?.questionText}")
-        } else {
-            showResultsDialog = true
-            Log.d(IQ_TAG, "End of IQ Test. Showing results.")
+    LaunchedEffect(roundIndex, showCelebration) {
+        if (!showCelebration) {
+            SpeechHelper.speak(context, context.getString(currentProblem.promptRes))
         }
     }
 
-    fun handleSubmitOption(option: String) {
-        if (isAnswerSubmitted || currentProblemState == null) return
-
-        selectedOption = option
-        val isCorrect = game.checkAnswer(option)
-        score = game.getScore()
-        isAnswerSubmitted = true
-        Log.d(IQ_TAG, "Option '$option' submitted. Correct: $isCorrect. Score: $score.")
+    fun restart() {
+        game.reset()
+        score = 0
+        roundIndex = 0
+        wrongIndices = emptySet()
+        solved = false
+        showCelebration = false
+        currentProblem = game.generateProblem()
     }
 
-    // Removed triggerConfetti function
-    // Removed LaunchedEffect for showResultsDialog triggering confetti
-
-    // The main layout is now directly a Row, not nested in a Box for confetti
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-    ) {
-        // Content Area (Column on the left)
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = "IQ Challenge", style = MaterialTheme.typography.titleLarge)
-                if (currentProblemState != null || showResultsDialog) { // Show count if questions loaded or results are up
-                    Text(
-                        text = "Q: $currentQuestionNumber/${game.getTotalQuestions()}",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+    fun onOptionSelected(optionIndex: Int) {
+        if (solved || optionIndex in wrongIndices) return
+        if (optionIndex == currentProblem.correctOptionIndex) {
+            if (wrongIndices.isEmpty()) {
+                game.recordFirstTryCorrect()
+                score = game.getScore()
             }
-            Text(text = "Score: $score", style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.End))
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (currentProblemState == null && !showResultsDialog) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (game.getTotalQuestions() == 0 && currentQuestionNumber == 0) { // Initial state, no questions yet
-                        Text("Loading Test...", style = MaterialTheme.typography.bodyLarge)
-                        CircularProgressIndicator(modifier = Modifier.padding(top=8.dp))
-
-                    } else if (game.getTotalQuestions() == 0){
-                        Text("No questions loaded.", style = MaterialTheme.typography.bodyLarge)
-                    }
-                    else { // Should ideally not be hit if generateNextQuestion is called in LaunchedEffect
-                        CircularProgressIndicator()
-                        Text("Loading Question...", modifier = Modifier.padding(top = 8.dp))
-                    }
-                }
-            } else if (currentProblemState != null) {
-                val problem = currentProblemState!!
-
-                Text(
-                    text = problem.questionText,
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp)
-                        .weight(0.4f)
-                )
-
-                val optionsToShow = problem.options.take(4)
-                if (optionsToShow.size == 4) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            IQOptionButton(optionsToShow[0], problem, selectedOption, isAnswerSubmitted, { handleSubmitOption(optionsToShow[0]) }, Modifier.weight(1f))
-                            Spacer(modifier = Modifier.width(10.dp))
-                            IQOptionButton(optionsToShow[1], problem, selectedOption, isAnswerSubmitted, { handleSubmitOption(optionsToShow[1]) }, Modifier.weight(1f))
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            IQOptionButton(optionsToShow[2], problem, selectedOption, isAnswerSubmitted, { handleSubmitOption(optionsToShow[2]) }, Modifier.weight(1f))
-                            Spacer(modifier = Modifier.width(10.dp))
-                            IQOptionButton(optionsToShow[3], problem, selectedOption, isAnswerSubmitted, { handleSubmitOption(optionsToShow[3]) }, Modifier.weight(1f))
-                        }
-                    }
+            solved = true
+            SoundEffects.playCorrect(context)
+            scope.launch {
+                delay(900)
+                if (roundIndex + 1 < VISUAL_IQ_ROUNDS) {
+                    roundIndex++
+                    wrongIndices = emptySet()
+                    solved = false
+                    currentProblem = game.generateProblem()
                 } else {
-                    optionsToShow.forEach { option ->
-                        IQOptionButton(option, problem, selectedOption, isAnswerSubmitted, { handleSubmitOption(option) })
-                    }
-                }
-                Spacer(modifier = Modifier.weight(0.2f))
-            } else {
-                Spacer(modifier = Modifier.weight(1f)) // Placeholder when results dialog is shown
-            }
-        }
-
-        // Button Area (Right Sidebar)
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(horizontal = 8.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            IconButton(
-                onClick = {
-                    if (isAnswerSubmitted) {
-                        handleNextQuestion()
-                    } else {
-                        if (currentProblemState != null && selectedOption != null && !isAnswerSubmitted) {
-                            handleSubmitOption(selectedOption!!)
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .size(64.dp)
-                    .shadow(4.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(
-                        color = if (isAnswerSubmitted) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (selectedOption != null) 1f else 0.5f)
-                    ),
-                enabled = (isAnswerSubmitted || selectedOption != null) && currentProblemState != null
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ChevronRight,
-                    contentDescription = when {
-                        isAnswerSubmitted -> "Next Question"
-                        selectedOption != null -> "Submit Answer"
-                        else -> "Select an Option"
-                    },
-                    modifier = Modifier.size(32.dp),
-                    tint = if (isAnswerSubmitted) MaterialTheme.colorScheme.onSecondaryContainer
-                    else MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            IconButton(
-                onClick = {
-                    showResultsDialog = true
-                },
-                modifier = Modifier
-                    .size(56.dp)
-                    .shadow(4.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF2E7D32), Color(0xFF4CAF50))
-                        )
+                    ProgressTracker.recordSession(
+                        context,
+                        ProgressModules.VISUAL_IQ,
+                        score,
+                        VISUAL_IQ_ROUNDS
                     )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.DoneAll,
-                    contentDescription = "Finish Test & Show Results",
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
+                    showCelebration = true
+                    SpeechHelper.speak(context, context.getString(R.string.well_done_title))
+                }
             }
+        } else {
+            wrongIndices = wrongIndices + optionIndex
+            SoundEffects.playGentleTryAgain(context)
         }
     }
 
-
-    // Results Dialog (remains the same, but no confetti will be triggered)
-    if (showResultsDialog) {
-        IQResultsDialog(
-            score = score,
-            totalQuestions = game.getTotalQuestions(),
-            onDismiss = {
-                showResultsDialog = false
-                game.resetGame()
+    Box(modifier = Modifier.fillMaxSize()) {
+        TwinkleActivityScaffold(
+            onBack = {
+                SpeechHelper.stop()
                 navController.popBackStack()
+            },
+            centerContent = {
+                TwinkleQuizProgressPill(
+                    progressText = stringResource(R.string.question_progress_format, roundIndex + 1, VISUAL_IQ_ROUNDS),
+                    scoreText = stringResource(R.string.score_format, score)
+                )
+            },
+            endContent = {
+                TwinkleSpeakerButton(onClick = { SpeechHelper.speak(context, promptText) })
             }
-        )
-    }
-}
-
-@Composable
-fun IQOptionButton(
-    text: String,
-    problem: IQTestGame.Problem,
-    selectedOption: String?,
-    isAnswerSubmitted: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val isCorrect = text == problem.correctAnswer
-    val isSelected = text == selectedOption
-
-    Button(
-        onClick = onClick,
-        modifier = modifier
-            .height(IntrinsicSize.Min)
-            .aspectRatio(2.8f / 1f)
-            .padding(vertical = 4.dp),
-        enabled = !isAnswerSubmitted,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = when {
-                isAnswerSubmitted && isSelected && isCorrect -> Color(0xFF4CAF50)
-                isAnswerSubmitted && isSelected && !isCorrect -> Color(0xFFF44336)
-                isAnswerSubmitted && !isSelected && isCorrect -> Color(0xFFA5D6A7)
-                isAnswerSubmitted && !isSelected && !isCorrect -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                else -> MaterialTheme.colorScheme.surfaceVariant
-            },
-            contentColor = when {
-                isAnswerSubmitted && isSelected -> Color.White
-                isAnswerSubmitted && !isSelected && isCorrect -> MaterialTheme.colorScheme.onSurfaceVariant
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            disabledContainerColor = when {
-                isSelected && isCorrect -> Color(0xFF4CAF50)
-                isSelected && !isCorrect -> Color(0xFFF44336)
-                !isSelected && isCorrect -> Color(0xFFA5D6A7)
-                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            },
-            disabledContentColor = when {
-                isSelected -> Color.White
-                !isSelected && isCorrect -> MaterialTheme.colorScheme.onSurfaceVariant
-                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            }
-        ),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-    ) {
-        Text(
-            text = text,
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-            lineHeight = 16.sp
-        )
-    }
-}
-
-@Composable
-fun IQResultsDialog(
-    score: Int,
-    totalQuestions: Int,
-    onDismiss: () -> Unit
-) {
-    val percentage = if (totalQuestions > 0) (score.toFloat() / totalQuestions.toFloat() * 100).toInt() else 0
-    val resultMessage = when {
-        percentage >= 90 -> "Exceptional! A true mastermind!"
-        percentage >= 75 -> "Excellent! Very impressive score."
-        percentage >= 60 -> "Great job! Well above average."
-        percentage >= 40 -> "Good effort! Solid performance."
-        else -> "Keep practicing to sharpen your skills!"
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "Test Results",
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        },
-        text = {
+        ) {
             Column(
+                modifier = Modifier
+                    .fillMaxWidth(0.90f)
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
+                verticalArrangement = Arrangement.SpaceEvenly
             ) {
                 Text(
-                    "You scored:",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "$score / $totalQuestions",
-                    style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "($percentage%)",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = resultMessage,
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = if (wrongIndices.isNotEmpty() && !solved) {
+                        "$promptText  •  ${stringResource(R.string.try_again_gentle)}"
+                    } else {
+                        promptText
+                    },
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF1A237E),
                     textAlign = TextAlign.Center
                 )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("OK")
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-}
 
+                // Prompt strip for PATTERN & SAME_COUNT
+                if (currentProblem.promptImages.isNotEmpty()) {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            currentProblem.promptImages.forEach { imgRes ->
+                                Image(
+                                    painter = painterResource(id = imgRes),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(60.dp)
+                                        .clip(RoundedCornerShape(10.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                            if (currentProblem.type == VisualIQType.PATTERN) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(60.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0xFFFFECB3)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "?",
+                                        fontSize = 32.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFFE65100)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Visual Options Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    currentProblem.options.forEachIndexed { idx, option ->
+                        val isWrong = idx in wrongIndices
+                        val isCorrect = solved && idx == currentProblem.correctOptionIndex
+                        val borderColor = when {
+                            isCorrect -> Color(0xFF2E7D32)
+                            isWrong -> Color(0xFFBDBDBD)
+                            else -> Color(0xFFBA68C8)
+                        }
+                        val cardBg = when {
+                            isCorrect -> Color(0xFFC8E6C9)
+                            isWrong -> Color(0xFFECEFF1)
+                            else -> Color.White
+                        }
+
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(if (currentProblem.type == VisualIQType.ODD_ONE_OUT) 152.dp else 128.dp)
+                                .clickable(enabled = !solved && !isWrong) {
+                                    onOptionSelected(idx)
+                                },
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(if (isCorrect) 4.dp else 2.dp, borderColor),
+                            colors = CardDefaults.cardColors(containerColor = cardBg),
+                            elevation = CardDefaults.cardElevation(if (isWrong) 0.dp else 4.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(10.dp)
+                                    .alpha(if (isWrong) 0.3f else 1f),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (option.count == 1) {
+                                    Image(
+                                        painter = painterResource(id = option.imageRes),
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .fillMaxSize(0.85f)
+                                            .aspectRatio(1f)
+                                            .clip(RoundedCornerShape(12.dp)),
+                                        contentScale = ContentScale.Fit
+                                    )
+                                } else {
+                                    // Show grid of `option.count` items for visual 1-to-1 quantity matching
+                                    val firstRow = minOf(option.count, 3)
+                                    val secondRow = (option.count - 3).coerceAtLeast(0)
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            repeat(firstRow) {
+                                                Image(
+                                                    painter = painterResource(id = option.imageRes),
+                                                    contentDescription = null,
+                                                    modifier = Modifier
+                                                        .size(42.dp)
+                                                        .clip(RoundedCornerShape(8.dp)),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                            }
+                                        }
+                                        if (secondRow > 0) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                repeat(secondRow) {
+                                                    Image(
+                                                        painter = painterResource(id = option.imageRes),
+                                                        contentDescription = null,
+                                                        modifier = Modifier
+                                                            .size(42.dp)
+                                                            .clip(RoundedCornerShape(8.dp)),
+                                                        contentScale = ContentScale.Crop
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showCelebration) {
+            QuizCelebrationDialog(
+                score = score,
+                totalQuestions = VISUAL_IQ_ROUNDS,
+                onPlayAgain = { restart() },
+                onDone = { navController.popBackStack() }
+            )
+        }
+    }
+}

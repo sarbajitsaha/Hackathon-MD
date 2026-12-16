@@ -1,79 +1,391 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ट्विंकल</string>
+
+    <!-- Main Categories -->
     <string name="category_daily_activity">दैनिक गतिविधि</string>
     <string name="category_learning">सीखना</string>
     <string name="category_iq">आईक्यू</string>
     <string name="category_calm">शांत</string>
+
+    <!-- AAC Talk Board -->
+    <string name="talk_board_title">बोलो</string>
+    <string name="aac_water_label">पानी</string>
+    <string name="aac_water_speak">मुझे पानी पीना है।</string>
+    <string name="aac_food_label">भूख लगी</string>
+    <string name="aac_food_speak">मुझे भूख लगी है, खाना चाहिए।</string>
+    <string name="aac_toilet_label">टॉयलेट</string>
+    <string name="aac_toilet_speak">मुझे टॉयलेट जाना है।</string>
+    <string name="aac_hurt_label">दर्द</string>
+    <string name="aac_hurt_speak">मुझे दर्द हो रहा है, मदद करें।</string>
+    <string name="aac_loud_label">बहुत शोर</string>
+    <string name="aac_loud_speak">यहाँ बहुत ज़्यादा शोर है।</string>
+    <string name="aac_tired_label">थकान</string>
+    <string name="aac_tired_speak">मैं थक गया हूँ, आराम करना है।</string>
+    <string name="aac_happy_label">खुश</string>
+    <string name="aac_happy_speak">आज मैं बहुत खुश हूँ!</string>
+    <string name="aac_sad_label">उदास</string>
+    <string name="aac_sad_speak">मेरा मन उदास है।</string>
+    <string name="aac_help_label">मदद</string>
+    <string name="aac_help_speak">कृपया मेरी मदद करें।</string>
+
+    <!-- Daily Activities -->
     <string name="activity_brush">ब्रश</string>
     <string name="activity_handwash">हाथ धोना</string>
+    <string name="activity_idcard">मेरा आईडी कार्ड</string>
     <string name="activity_socialize">व्यवहार</string>
     <string name="activity_girl">लड़की</string>
     <string name="activity_boy">लड़का</string>
-    <string name="calm_fluid">द्रव सिमुलेशन</string>
+    <string name="routine_checklist_title">दैनिक सूची</string>
+    <string name="routine_checklist_prompt">हर काम पूरा होने पर छूकर निशान लगाएँ!</string>
+    <string name="routine_all_done">सारे काम पूरे! शाबाश!</string>
+    <string name="routine_handwash_name">हाथ धोना</string>
+
+    <!-- Emergency ID Card -->
+    <string name="id_card_title">मेरा आईडी कार्ड</string>
+    <string name="id_student_name">छात्र का नाम</string>
+    <string name="id_guardian_name">अभिभावक का नाम</string>
+    <string name="id_phone">आपातकालीन फोन</string>
+    <string name="id_address">घर / स्कूल</string>
+    <string name="id_edit">आईडी बदलें</string>
+    <string name="id_save">सेव करें</string>
+    <string name="id_cancel">रद्द करें</string>
+    <string name="id_read_aloud">आईडी पढ़कर सुनाएँ</string>
+    <string name="id_watch_video">वीडियो देखें</string>
+    <string name="id_not_set_hint">अभिभावक सेटिंग्स में जानकारी भर सकते हैं</string>
+    <string name="id_default_student">ट्विंकल छात्र</string>
+    <string name="id_default_guardian">अभिभावक / शिक्षक</string>
+    <string name="id_default_address">हावड़ा शिक्षा केंद्र</string>
+
+    <!-- Calm Module -->
+    <string name="calm_fluid">लहर खेल</string>
     <string name="calm_audio">शांत करने वाला ऑडियो</string>
     <string name="calm_video">शांत करने वाला वीडियो</string>
     <string name="calm_bubbles">बुलबुले फोड़ना</string>
-    <string name="test">परीक्षण</string>
-    <string name="flashcards_mango">आम</string>
-    <string name="flashcards_potato">आलू</string>
-    <string name="flashcards_animals">पशु पक्षी</string>
-    <string name="flashcards_parrot">तोता</string>
-    <string name="flashcards_vehicles">वाहनों</string>
-    <string name="flashcards_bicycle">साइकिल</string>
-    <string name="flashcards_stationery">लेखन सामग्री</string>
-    <string name="flashcards">फ़्लैश कार्ड</string>
-    <string name="flashcards_scissors">कैंची</string>
-    <string name="flashcards_numbers">नंबर</string>
-    <string name="maths_0">सरल गणित</string>
-        <string name="how_many_stars">कितने सितारे?</string>
-        <string name="which_is_more">कौन बड़ा है?</string>
-        <string name="which_is_less">कौन छोटा है?</string>
-    <string name="maths_1">मुश्किल गणित</string>
-    <string name="iq_test">आईक्यू परीक्षण</string>
-    <string name="flashcards_fruits">फल और सब्जियां</string>
-    <string name="flashcards_orange">संतरा</string>
-    <string name="flashcards_apple">सेब</string>
-    <string name="flashcards_banana">केला</string>
-    <string name="flashcards_carrot">गाजर</string>
-    <string name="flashcards_lion">शेर</string>
-    <string name="flashcards_tiger">चीता</string>
-    <string name="flashcards_elephant">हाथी</string>
-    <string name="flashcards_dog">कुत्ता</string>
-    <string name="flashcards_cat">बिल्ली</string>
-    <string name="flashcards_car">कार</string>
-    <string name="flashcards_bike">बाइक</string>
-    <string name="flashcards_bus">बस</string>
-    <string name="flashcards_train">रेलगाड़ी</string>
-    <string name="flashcards_auto">ऑटो</string>
-    <string name="flashcards_pencil">पेंसिल</string>
-    <string name="flashcards_eraser">रबड़</string>
-    <string name="flashcards_sharpener">आसियाना</string>
-    <string name="flashcards_notebook">खाता</string>
-    <string name="flashcards_alphabets">अंग्रेज़ी वर्णमाला</string>
-    <string name="flashcards_shapes">आकृति</string>
-    <string name="flashcards_scale">स्केल</string>
-    <string name="flashcards_circle">वृत्त</string>
-    <string name="flashcards_square">वर्ग</string>
-    <string name="flashcards_rectangle">आयत</string>
-    <string name="flashcards_triangle">त्रिकोण</string>
+    <string name="calm_breathing_title">साँस का खेल</string>
+    <string name="calm_paint_title">उंगली से रंग</string>
+    <string name="breathing_inhale">धीरे से साँस अंदर लें...</string>
+    <string name="breathing_hold">थोड़ा रुकें...</string>
+    <string name="breathing_exhale">धीरे से साँस बाहर छोड़ें...</string>
+    <string name="breathing_cycles_format">साँस: %1$d</string>
+    <string name="paint_clear">साफ़ करें</string>
+    <string name="paint_undo">पीछे</string>
+    <string name="paint_guide_none">मुक्त चित्र</string>
+    <string name="paint_guide_star">तारा</string>
+    <string name="paint_guide_heart">दिल</string>
+    <string name="paint_guide_flower">फूल</string>
+    <string name="paint_guide_fish">मछली</string>
     <string name="category_nature_sounds">प्रकृति ध्वनियाँ</string>
-    <string name="activity_idcard">आईडी कार्ड</string>
     <string name="category_music_sounds">संगीतमय ध्वनियाँ</string>
     <string name="sound_rain">बारिश</string>
+    <string name="sound_waves">समुद्र की लहरें</string>
+    <string name="sound_forest">जंगल के पक्षी</string>
     <string name="sound_birds">पक्षी का चहकना</string>
     <string name="sound_flute">बांसुरी</string>
     <string name="category_nature_videos">प्रकृति वीडियो</string>
     <string name="video_ocean">लहरें</string>
     <string name="video_waterfall">झरना</string>
     <string name="video_forest">जंगल</string>
+    <string name="calm_background_desc">शांत पृष्ठभूमि</string>
+    <string name="tutorial_drag_finger">उंगली छूएँ या घुमाएँ</string>
+
+    <!-- Flashcards & Learning -->
+    <string name="test">परीक्षण</string>
+    <string name="flashcards">फ़्लैश कार्ड</string>
+    <string name="flashcard_image_description">फ़्लैश कार्ड चित्र</string>
+    <string name="flashcards_alphabets">अंग्रेज़ी वर्णमाला</string>
+    <string name="flashcards_native_letters">हिंदी वर्णमाला</string>
+    <string name="flashcards_shapes">आकृति</string>
+    <string name="flashcards_numbers">नंबर</string>
+    <string name="flashcards_fruits">फल और सब्जियां</string>
+    <string name="flashcards_orange">संतरा</string>
+    <string name="flashcards_apple">सेब</string>
+    <string name="flashcards_banana">केला</string>
+    <string name="flashcards_mango">आम</string>
+    <string name="flashcards_carrot">गाजर</string>
+    <string name="flashcards_potato">आलू</string>
+
+    <string name="flashcards_animals">पशु पक्षी</string>
+    <string name="flashcards_lion">शेर</string>
+    <string name="flashcards_tiger">बाघ</string>
+    <string name="flashcards_elephant">हाथी</string>
+    <string name="flashcards_dog">कुत्ता</string>
+    <string name="flashcards_cat">बिल्ली</string>
+    <string name="flashcards_parrot">तोता</string>
+
+    <string name="flashcards_vehicles">वाहन</string>
+    <string name="flashcards_car">कार</string>
+    <string name="flashcards_bike">बाइक</string>
+    <string name="flashcards_bus">बस</string>
+    <string name="flashcards_train">रेलगाड़ी</string>
+    <string name="flashcards_auto">ऑटो</string>
+    <string name="flashcards_bicycle">साइकिल</string>
+
+    <string name="flashcards_stationery">लेखन सामग्री</string>
+    <string name="flashcards_pencil">पेंसिल</string>
+    <string name="flashcards_eraser">रबड़</string>
+    <string name="flashcards_sharpener">शार्पनर</string>
+    <string name="flashcards_notebook">कॉपी</string>
+    <string name="flashcards_scale">स्केल</string>
+    <string name="flashcards_scissors">कैंची</string>
+
     <string name="flashcards_days">सप्ताह के दिन</string>
-    <string name="is_it_correct">क्या यह सही है?</string>
-    <string name="unmute">" अनम्यूट"</string>
-    <string name="mute">" म्यूट"</string>
+    <string name="flashcards_sunday">रविवार</string>
+    <string name="flashcards_monday">सोमवार</string>
+    <string name="flashcards_tuesday">मंगलवार</string>
+    <string name="flashcards_wednesday">बुधवार</string>
+    <string name="flashcards_thursday">गुरुवार</string>
+    <string name="flashcards_friday">शुक्रवार</string>
+    <string name="flashcards_saturday">शनिवार</string>
+
+    <string name="flashcards_circle">वृत्त</string>
+    <string name="flashcards_square">वर्ग</string>
+    <string name="flashcards_rectangle">आयत</string>
+    <string name="flashcards_triangle">त्रिकोण</string>
+
+    <!-- Hindi Varnamala (24 entries) -->
+    <string name="native_char_01">अ</string>
+    <string name="native_word_01">अ — अनार</string>
+    <string name="native_speak_01">अ से अनार</string>
+    <string name="native_char_02">आ</string>
+    <string name="native_word_02">आ — आम</string>
+    <string name="native_speak_02">आ से आम</string>
+    <string name="native_char_03">इ</string>
+    <string name="native_word_03">इ — इमली</string>
+    <string name="native_speak_03">इ से इमली</string>
+    <string name="native_char_04">ई</string>
+    <string name="native_word_04">ई — ईख</string>
+    <string name="native_speak_04">ई से ईख</string>
+    <string name="native_char_05">उ</string>
+    <string name="native_word_05">उ — उल्लू</string>
+    <string name="native_speak_05">उ से उल्लू</string>
+    <string name="native_char_06">ए</string>
+    <string name="native_word_06">ए — एड़ी</string>
+    <string name="native_speak_06">ए से एड़ी</string>
+    <string name="native_char_07">ओ</string>
+    <string name="native_word_07">ओ — ओखली</string>
+    <string name="native_speak_07">ओ से ओखली</string>
+    <string name="native_char_08">क</string>
+    <string name="native_word_08">क — कमल</string>
+    <string name="native_speak_08">क से कमल</string>
+    <string name="native_char_09">ख</string>
+    <string name="native_word_09">ख — खरगोश</string>
+    <string name="native_speak_09">ख से खरगोश</string>
+    <string name="native_char_10">ग</string>
+    <string name="native_word_10">ग — गमला</string>
+    <string name="native_speak_10">ग से गमला</string>
+    <string name="native_char_11">घ</string>
+    <string name="native_word_11">घ — घर</string>
+    <string name="native_speak_11">घ से घर</string>
+    <string name="native_char_12">च</string>
+    <string name="native_word_12">च — चम्मच</string>
+    <string name="native_speak_12">च से चम्मच</string>
+    <string name="native_char_13">छ</string>
+    <string name="native_word_13">छ — छाता</string>
+    <string name="native_speak_13">छ से छाता</string>
+    <string name="native_char_14">ज</string>
+    <string name="native_word_14">ज — जहाज़</string>
+    <string name="native_speak_14">ज से जहाज़</string>
+    <string name="native_char_15">ट</string>
+    <string name="native_word_15">ट — टमाटर</string>
+    <string name="native_speak_15">ट से टमाटर</string>
+    <string name="native_char_16">द</string>
+    <string name="native_word_16">द — दूध</string>
+    <string name="native_speak_16">द से दूध</string>
+    <string name="native_char_17">न</string>
+    <string name="native_word_17">न — नल</string>
+    <string name="native_speak_17">न से नल</string>
+    <string name="native_char_18">प</string>
+    <string name="native_word_18">प — पतंग</string>
+    <string name="native_speak_18">प से पतंग</string>
+    <string name="native_char_19">फ</string>
+    <string name="native_word_19">फ — फल</string>
+    <string name="native_speak_19">फ से फल</string>
+    <string name="native_char_20">ब</string>
+    <string name="native_word_20">ब — बस</string>
+    <string name="native_speak_20">ब से बस</string>
+    <string name="native_char_21">म</string>
+    <string name="native_word_21">म — मछली</string>
+    <string name="native_speak_21">म से मछली</string>
+    <string name="native_char_22">र</string>
+    <string name="native_word_22">र — रथ</string>
+    <string name="native_speak_22">र से रथ</string>
+    <string name="native_char_23">ल</string>
+    <string name="native_word_23">ल — लड्डू</string>
+    <string name="native_speak_23">ल से लड्डू</string>
+    <string name="native_char_24">ह</string>
+    <string name="native_word_24">ह — हाथी</string>
+    <string name="native_speak_24">ह से हाथी</string>
+
+    <!-- Indian Money -->
+    <string name="indian_money_title">रुपये और सिक्के (₹)</string>
+    <string name="money_learn_tab">पैसे सीखें</string>
+    <string name="money_shop_tab">दुकान खेल</string>
+    <string name="money_coin_1">1 रुपये का सिक्का</string>
+    <string name="money_coin_2">2 रुपये का सिक्का</string>
+    <string name="money_coin_5">5 रुपये का सिक्का</string>
+    <string name="money_coin_10">10 रुपये का सिक्का</string>
+    <string name="money_note_10">10 रुपये का नोट</string>
+    <string name="money_note_20">20 रुपये का नोट</string>
+    <string name="money_note_50">50 रुपये का नोट</string>
+    <string name="money_note_100">100 रुपये का नोट</string>
+    <string name="money_pay_format">देने हैं: ₹%1$d</string>
+    <string name="money_paid_format">दिए गए: ₹%1$d</string>
+    <string name="money_tap_to_pay">पैसे देने के लिए सिक्के या नोट छूएँ!</string>
+    <string name="money_too_much">ज़्यादा हो गए! साफ़ करके फिर कोशिश करें।</string>
+    <string name="money_exact_great">बिल्कुल सही! शाबाश!</string>
+    <string name="money_clear_tray">साफ़ करें</string>
+
+    <!-- Traffic Safety -->
+    <string name="traffic_safety_title">सड़क सुरक्षा</string>
+    <string name="traffic_red_title">लाल बत्ती</string>
+    <string name="traffic_red_speak">लाल बत्ती! रुकें और इंतज़ार करें।</string>
+    <string name="traffic_yellow_title">पीली बत्ती</string>
+    <string name="traffic_yellow_speak">पीली बत्ती! ध्यान से देखें और रुकें।</string>
+    <string name="traffic_green_title">हरी बत्ती</string>
+    <string name="traffic_green_speak">हरी बत्ती! गाड़ियाँ रुक गईं, सड़क पार करें!</string>
+    <string name="traffic_stop_btn">रुकें</string>
+    <string name="traffic_cross_btn">सड़क पार करें</string>
+    <string name="traffic_wait_gentle">ध्यान से बत्ती का रंग देखें!</string>
+    <string name="traffic_cross_prompt">सिग्नल देखें! अब हमें क्या करना चाहिए?</string>
+
+    <!-- Emotions -->
+    <string name="emotions_title">भावनाएँ</string>
+    <string name="emotions_learn_tab">सीखें</string>
+    <string name="emotions_quiz_tab">खेल</string>
+    <string name="emotion_happy">खुश</string>
+    <string name="emotion_sad">उदास</string>
+    <string name="emotion_angry">गुस्सा</string>
+    <string name="emotion_scared">डरा हुआ</string>
+    <string name="emotion_tired">थका हुआ</string>
+    <string name="emotion_calm">शांत</string>
+    <string name="emotions_quiz_prompt">यह दोस्त कैसा महसूस कर रहा है?</string>
+    <string name="emotions_calm_helper">मन बेचैन है? साथ में साँस लें!</string>
+
+    <!-- Custom Cards -->
+    <string name="custom_cards_title">मेरे कार्ड</string>
+    <string name="custom_cards_empty">अभी कोई कार्ड नहीं है! घर की फोटो और आवाज़ जोड़ने के लिए + बटन दबाएँ।</string>
+    <string name="custom_add_title">नया कार्ड जोड़ें</string>
+    <string name="custom_pick_photo">फोटो चुनें</string>
+    <string name="custom_photo_selected">फोटो तैयार!</string>
+    <string name="custom_card_name_hint">कार्ड का नाम (जैसे: माँ, बोतल)</string>
+    <string name="custom_record_voice">आवाज़ रिकॉर्ड</string>
+    <string name="custom_stop_recording">रिकॉर्ड रोकें</string>
+    <string name="custom_voice_ready">आवाज़ रिकॉर्ड हो गई!</string>
+    <string name="custom_save_card">सेव करें</string>
+    <string name="custom_delete_card">हटाएँ</string>
+
+    <!-- Spoken Numbers -->
+    <string name="number_word_1">एक</string>
+    <string name="number_word_2">दो</string>
+    <string name="number_word_3">तीन</string>
+    <string name="number_word_4">चार</string>
+    <string name="number_word_5">पांच</string>
+    <string name="number_word_6">छह</string>
+    <string name="number_word_7">सात</string>
+    <string name="number_word_8">आठ</string>
+    <string name="number_word_9">नौ</string>
+    <string name="number_word_10">दस</string>
+    <string name="tap_stars_to_count">सितारे छूकर गिनें!</string>
+
+    <!-- Time Learning -->
     <string name="time_learning_menu">समय</string>
     <string name="time_visual_timer">दृश्य टाइमर</string>
     <string name="time_my_day">मेरा दिन</string>
     <string name="time_detective">समय जासूस</string>
     <string name="time_analog_clock">एनालॉग घड़ी</string>
+    <string name="time_flow">समय प्रवाह</string>
+    <string name="time_visual_alarm">दृश्य अलार्म</string>
+    <string name="period_morning">सुबह</string>
+    <string name="period_afternoon">दोपहर</string>
+    <string name="period_evening">शाम</string>
+    <string name="period_night">रात</string>
+    <string name="when_do_you_do_this">आप यह कब करते हैं?</string>
+    <string name="when_do_we_format">हम %1$s कब करते हैं?</string>
+    <string name="minutes_format">%1$d मिनट</string>
+    <string name="great_job">शाबाश!</string>
+    <string name="start_button">शुरू</string>
+    <string name="reset_button">फिर से</string>
+    <string name="clock_speak_format">अभी %1$s बजे हैं। यह %2$s है।</string>
+
+    <!-- Routine Items -->
+    <string name="routine_wake_up_name">जागना</string>
+    <string name="routine_wake_up_desc">अभी सुबह है। हम जागते हैं।</string>
+    <string name="routine_brush_teeth_name">ब्रश करना</string>
+    <string name="routine_brush_teeth_desc">अभी सुबह है। मैं ब्रश करता हूँ।</string>
+    <string name="routine_wear_id_name">आईडी कार्ड पहनना</string>
+    <string name="routine_wear_id_desc">अभी सुबह है। मैं आईडी कार्ड पहनता हूँ।</string>
+    <string name="routine_go_to_school_name">स्कूल जाना</string>
+    <string name="routine_go_to_school_desc">अभी सुबह है। मैं स्कूल जाता हूँ।</string>
+    <string name="routine_eat_lunch_name">खाना खाना</string>
+    <string name="routine_eat_lunch_desc">अभी दोपहर है। मैं खाना खाता हूँ।</string>
+    <string name="routine_play_name">दोस्तों के साथ खेलना</string>
+    <string name="routine_play_desc">अभी शाम है। मैं दोस्तों के साथ खेलता हूँ।</string>
+    <string name="routine_sleep_name">सोना</string>
+    <string name="routine_sleep_desc">अभी रात है। मैं सोने जाता हूँ।</string>
+
+    <!-- Maths & Visual IQ -->
+    <string name="maths_0">सरल गणित</string>
+    <string name="maths_1">मुश्किल गणित</string>
+    <string name="iq_test">चित्र खेल</string>
+    <string name="iq_memory_match_title">जोड़ी मिलाओ</string>
+    <string name="iq_basket_sort_title">टोकरी सजाओ</string>
+    <string name="memory_pairs_found_format">जोड़ियाँ: %1$d / %2$d</string>
+    <string name="memory_prompt">एक जैसे चित्रों की जोड़ी ढूँढें!</string>
+    <string name="basket_sort_prompt">यह किस टोकरी में जाएगा?</string>
+    <string name="basket_fruits">फल</string>
+    <string name="basket_animals">पशु पक्षी</string>
+    <string name="basket_vehicles">वाहन</string>
+    <string name="basket_stationery">स्कूल की चीज़ें</string>
+    <string name="how_many_stars">कितने सितारे हैं?</string>
+    <string name="which_is_more">कौन ज़्यादा है?</string>
+    <string name="which_is_less">कौन कम है?</string>
+    <string name="add_together_question">सब एक साथ गिनें!</string>
+    <string name="is_it_correct">क्या यह सही है?</string>
+    <string name="iq_pattern_prompt">आगे क्या आएगा?</string>
+    <string name="iq_odd_one_out_prompt">कौन सा अलग है?</string>
+    <string name="iq_same_count_prompt">बराबर संख्या चुनें!</string>
+    <string name="question_progress_format">प्रश्न %1$d / %2$d</string>
+    <string name="score_format">सितारे: %1$d</string>
+    <string name="well_done_title">बहुत बढ़िया!</string>
+    <string name="stars_earned_format">%1$d / %2$d</string>
+    <string name="try_again_gentle">एक और कोशिश करें!</string>
+
+    <!-- Progress Report -->
+    <string name="progress_report_title">प्रगति रिपोर्ट</string>
+    <string name="progress_total_stars_format">कुल सितारे: %1$d</string>
+    <string name="progress_sessions_format">%1$d बार</string>
+    <string name="progress_best_format">सर्वश्रेष्ठ: %1$d%%</string>
+    <string name="progress_no_data">यहाँ प्रगति देखने के लिए कोई खेल या पाठ खेलें!</string>
+    <string name="progress_add_student">नया छात्र</string>
+    <string name="progress_student_name_hint">छात्र का नाम</string>
+
+    <!-- Common Controls & Settings -->
+    <string name="back_button">वापस</string>
+    <string name="pause_button">रोकें</string>
+    <string name="play_button">चलाएँ</string>
+    <string name="stop_button">बंद</string>
+    <string name="close_button">बंद</string>
+    <string name="next_button">अगला</string>
+    <string name="previous_button">पिछला</string>
+    <string name="play_audio_button">सुनें</string>
+    <string name="tap_to_hear">सुनने के लिए छूएँ</string>
+    <string name="play_again">फिर खेलें</string>
+    <string name="done_button">हो गया</string>
+    <string name="unmute">संगीत बंद</string>
+    <string name="mute">संगीत चालू</string>
+    <string name="voice_on">आवाज़ चालू</string>
+    <string name="voice_off">आवाज़ बंद</string>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="parent_hold_hint">अभिभावक: 3 सेकंड दबाएँ</string>
+    <string name="pin_screen_lock">स्क्रीन लॉक</string>
+    <string name="exit_app">ऐप बंद करें</string>
+
+    <!-- Calm Videos & Audio Customizations -->
+    <string name="calm_scene_aquarium">मछली तालाब</string>
+    <string name="calm_video_missing_hint">यह वीडियो चलाने के लिए assets/media/ में %1$s रखें</string>
+    <string name="sfx_on">खेल की आवाज़ चालू</string>
+    <string name="sfx_off">खेल की आवाज़ बंद</string>
+    <string name="voice_speed_normal">आवाज़: सामान्य</string>
+    <string name="voice_speed_slow">आवाज़: धीमी</string>
 </resources>

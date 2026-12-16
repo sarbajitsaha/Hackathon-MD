@@ -1,29 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Twinkle</string>
-    <string name="category_daily_activity">Daily Activity</string>
 
+    <!-- Main Categories -->
+    <string name="category_daily_activity">Daily Activity</string>
+    <string name="category_learning">Learning</string>
     <string name="category_iq">IQ</string>
     <string name="category_calm">Calm</string>
+
+    <!-- AAC Talk Board -->
+    <string name="talk_board_title">Talk</string>
+    <string name="aac_water_label">Water</string>
+    <string name="aac_water_speak">I want water, please.</string>
+    <string name="aac_food_label">Hungry</string>
+    <string name="aac_food_speak">I am hungry. I want food.</string>
+    <string name="aac_toilet_label">Toilet</string>
+    <string name="aac_toilet_speak">I need to go to the toilet.</string>
+    <string name="aac_hurt_label">Hurt / Pain</string>
+    <string name="aac_hurt_speak">Something hurts. Please help me.</string>
+    <string name="aac_loud_label">Too Loud</string>
+    <string name="aac_loud_speak">It is too loud here.</string>
+    <string name="aac_tired_label">Tired</string>
+    <string name="aac_tired_speak">I am tired. I want to rest.</string>
+    <string name="aac_happy_label">Happy</string>
+    <string name="aac_happy_speak">I feel happy today!</string>
+    <string name="aac_sad_label">Sad</string>
+    <string name="aac_sad_speak">I feel sad right now.</string>
+    <string name="aac_help_label">Help</string>
+    <string name="aac_help_speak">Please help me.</string>
+
+    <!-- Daily Activities -->
     <string name="activity_brush">Brush</string>
     <string name="activity_handwash">Hand Wash</string>
-    <string name="activity_idcard">Wear ID Card</string>
+    <string name="activity_idcard">My ID Card</string>
     <string name="activity_socialize">Socialize</string>
     <string name="activity_girl">Girl</string>
     <string name="activity_boy">Boy</string>
+    <string name="routine_checklist_title">Routine Checklist</string>
+    <string name="routine_checklist_prompt">Tap each step as you finish it!</string>
+    <string name="routine_all_done">All done! You are a star!</string>
+    <string name="routine_handwash_name">Wash Hands</string>
+
+    <!-- Emergency ID Card -->
+    <string name="id_card_title">My ID Card</string>
+    <string name="id_student_name">Student Name</string>
+    <string name="id_guardian_name">Parent / Guardian</string>
+    <string name="id_phone">Emergency Phone</string>
+    <string name="id_address">Home / School</string>
+    <string name="id_edit">Edit ID Card</string>
+    <string name="id_save">Save</string>
+    <string name="id_cancel">Cancel</string>
+    <string name="id_read_aloud">Read My ID</string>
+    <string name="id_watch_video">Watch Video</string>
+    <string name="id_not_set_hint">Parents can add student details in Settings</string>
+    <string name="id_default_student">Twinkle Student</string>
+    <string name="id_default_guardian">Parent / Teacher</string>
+    <string name="id_default_address">Howrah Learning Center</string>
+
+    <!-- Calm Module -->
     <string name="calm_fluid">Wave Game</string>
     <string name="calm_audio">Calming Audio</string>
     <string name="calm_video">Calming Video</string>
     <string name="calm_bubbles">Pop Bubbles</string>
+    <string name="calm_breathing_title">Breathing Lotus</string>
+    <string name="calm_paint_title">Finger Paint</string>
+    <string name="breathing_inhale">Breathe in slowly...</string>
+    <string name="breathing_hold">Hold gently...</string>
+    <string name="breathing_exhale">Breathe out slowly...</string>
+    <string name="breathing_cycles_format">Breaths: %1$d</string>
+    <string name="paint_clear">Clear</string>
+    <string name="paint_undo">Undo</string>
+    <string name="paint_guide_none">Free Draw</string>
+    <string name="paint_guide_star">Star</string>
+    <string name="paint_guide_heart">Heart</string>
+    <string name="paint_guide_flower">Flower</string>
+    <string name="paint_guide_fish">Fish</string>
+    <string name="category_nature_sounds">Nature Sounds</string>
+    <string name="category_music_sounds">Musical Sounds</string>
+    <string name="sound_rain">Rain</string>
+    <string name="sound_waves">Ocean Waves</string>
+    <string name="sound_forest">Forest Birds</string>
+    <string name="sound_birds">Bird Chirping</string>
+    <string name="sound_flute">Flute</string>
+    <string name="category_nature_videos">Nature Videos</string>
+    <string name="video_ocean">Waves</string>
+    <string name="video_waterfall">Waterfall</string>
+    <string name="video_forest">Forest</string>
+    <string name="calm_background_desc">Calm Background</string>
+    <string name="tutorial_drag_finger">Drag or tap your finger</string>
+
+    <!-- Flashcards & Learning -->
     <string name="test">Test</string>
-
-    <string name="category_learning">Learning</string>
     <string name="flashcards">Flash Cards</string>
-
-    <string name="flashcard_image_description">Image of a letter</string>
-
-    <string name="flashcards_alphabets">Alphabets</string>
+    <string name="flashcard_image_description">Flashcard image</string>
+    <string name="flashcards_alphabets">English ABC</string>
+    <string name="flashcards_native_letters">Phonics</string>
     <string name="flashcards_shapes">Shapes</string>
-    <string name="flashcards_fruits">Fruits and Veggies</string>
+    <string name="flashcards_numbers">Numbers</string>
+    <string name="flashcards_fruits">Fruits &amp; Veggies</string>
     <string name="flashcards_orange">Orange</string>
     <string name="flashcards_apple">Apple</string>
     <string name="flashcards_banana">Banana</string>
@@ -31,7 +105,7 @@
     <string name="flashcards_carrot">Carrot</string>
     <string name="flashcards_potato">Potato</string>
 
-    <string name="flashcards_animals">Animals and Birds</string>
+    <string name="flashcards_animals">Animals &amp; Birds</string>
     <string name="flashcards_lion">Lion</string>
     <string name="flashcards_tiger">Tiger</string>
     <string name="flashcards_elephant">Elephant</string>
@@ -64,54 +138,254 @@
     <string name="flashcards_friday">Friday</string>
     <string name="flashcards_saturday">Saturday</string>
 
-    <string name="flashcards_numbers">Numbers</string>
-
     <string name="flashcards_circle">Circle</string>
     <string name="flashcards_square">Square</string>
     <string name="flashcards_rectangle">Rectangle</string>
     <string name="flashcards_triangle">Triangle</string>
 
+    <!-- Native / Phonics Letters (24 entries) -->
+    <string name="native_char_01">A</string>
+    <string name="native_word_01">A — Apple</string>
+    <string name="native_speak_01">A is for Apple</string>
+    <string name="native_char_02">B</string>
+    <string name="native_word_02">B — Ball</string>
+    <string name="native_speak_02">B is for Ball</string>
+    <string name="native_char_03">C</string>
+    <string name="native_word_03">C — Cat</string>
+    <string name="native_speak_03">C is for Cat</string>
+    <string name="native_char_04">D</string>
+    <string name="native_word_04">D — Dog</string>
+    <string name="native_speak_04">D is for Dog</string>
+    <string name="native_char_05">E</string>
+    <string name="native_word_05">E — Elephant</string>
+    <string name="native_speak_05">E is for Elephant</string>
+    <string name="native_char_06">F</string>
+    <string name="native_word_06">F — Fish</string>
+    <string name="native_speak_06">F is for Fish</string>
+    <string name="native_char_07">G</string>
+    <string name="native_word_07">G — Grapes</string>
+    <string name="native_speak_07">G is for Grapes</string>
+    <string name="native_char_08">H</string>
+    <string name="native_word_08">H — House</string>
+    <string name="native_speak_08">H is for House</string>
+    <string name="native_char_09">I</string>
+    <string name="native_word_09">I — Ice Cream</string>
+    <string name="native_speak_09">I is for Ice Cream</string>
+    <string name="native_char_10">J</string>
+    <string name="native_word_10">J — Jug</string>
+    <string name="native_speak_10">J is for Jug</string>
+    <string name="native_char_11">K</string>
+    <string name="native_word_11">K — Kite</string>
+    <string name="native_speak_11">K is for Kite</string>
+    <string name="native_char_12">L</string>
+    <string name="native_word_12">L — Lion</string>
+    <string name="native_speak_12">L is for Lion</string>
+    <string name="native_char_13">M</string>
+    <string name="native_word_13">M — Mango</string>
+    <string name="native_speak_13">M is for Mango</string>
+    <string name="native_char_14">N</string>
+    <string name="native_word_14">N — Nest</string>
+    <string name="native_speak_14">N is for Nest</string>
+    <string name="native_char_15">O</string>
+    <string name="native_word_15">O — Orange</string>
+    <string name="native_speak_15">O is for Orange</string>
+    <string name="native_char_16">P</string>
+    <string name="native_word_16">P — Parrot</string>
+    <string name="native_speak_16">P is for Parrot</string>
+    <string name="native_char_17">Q</string>
+    <string name="native_word_17">Q — Queen</string>
+    <string name="native_speak_17">Q is for Queen</string>
+    <string name="native_char_18">R</string>
+    <string name="native_word_18">R — Rabbit</string>
+    <string name="native_speak_18">R is for Rabbit</string>
+    <string name="native_char_19">S</string>
+    <string name="native_word_19">S — Sun</string>
+    <string name="native_speak_19">S is for Sun</string>
+    <string name="native_char_20">T</string>
+    <string name="native_word_20">T — Train</string>
+    <string name="native_speak_20">T is for Train</string>
+    <string name="native_char_21">U</string>
+    <string name="native_word_21">U — Umbrella</string>
+    <string name="native_speak_21">U is for Umbrella</string>
+    <string name="native_char_22">V</string>
+    <string name="native_word_22">V — Van</string>
+    <string name="native_speak_22">V is for Van</string>
+    <string name="native_char_23">W</string>
+    <string name="native_word_23">W — Water</string>
+    <string name="native_speak_23">W is for Water</string>
+    <string name="native_char_24">Z</string>
+    <string name="native_word_24">Z — Zebra</string>
+    <string name="native_speak_24">Z is for Zebra</string>
+
+    <!-- Indian Money -->
+    <string name="indian_money_title">Money (₹)</string>
+    <string name="money_learn_tab">Learn ₹</string>
+    <string name="money_shop_tab">Shop Game</string>
+    <string name="money_coin_1">1 Rupee Coin</string>
+    <string name="money_coin_2">2 Rupee Coin</string>
+    <string name="money_coin_5">5 Rupee Coin</string>
+    <string name="money_coin_10">10 Rupee Coin</string>
+    <string name="money_note_10">10 Rupee Note</string>
+    <string name="money_note_20">20 Rupee Note</string>
+    <string name="money_note_50">50 Rupee Note</string>
+    <string name="money_note_100">100 Rupee Note</string>
+    <string name="money_pay_format">Pay ₹%1$d</string>
+    <string name="money_paid_format">Given: ₹%1$d</string>
+    <string name="money_tap_to_pay">Tap coins or notes to pay!</string>
+    <string name="money_too_much">Too much! Tap Clear and try again.</string>
+    <string name="money_exact_great">Exact payment! Great job!</string>
+    <string name="money_clear_tray">Clear</string>
+
+    <!-- Traffic Safety -->
+    <string name="traffic_safety_title">Traffic Safety</string>
+    <string name="traffic_red_title">RED</string>
+    <string name="traffic_red_speak">Red light! Stop and wait.</string>
+    <string name="traffic_yellow_title">YELLOW</string>
+    <string name="traffic_yellow_speak">Yellow light! Look carefully and wait.</string>
+    <string name="traffic_green_title">GREEN</string>
+    <string name="traffic_green_speak">Green light! Cars stopped, cross safely!</string>
+    <string name="traffic_stop_btn">WAIT / STOP</string>
+    <string name="traffic_cross_btn">CROSS ROAD</string>
+    <string name="traffic_wait_gentle">Watch closely! Look at the light color.</string>
+    <string name="traffic_cross_prompt">Look at the signal! What should we do?</string>
+
+    <!-- Emotions -->
+    <string name="emotions_title">Emotions</string>
+    <string name="emotions_learn_tab">Learn</string>
+    <string name="emotions_quiz_tab">Quiz</string>
+    <string name="emotion_happy">Happy</string>
+    <string name="emotion_sad">Sad</string>
+    <string name="emotion_angry">Angry</string>
+    <string name="emotion_scared">Scared</string>
+    <string name="emotion_tired">Tired</string>
+    <string name="emotion_calm">Calm</string>
+    <string name="emotions_quiz_prompt">How is this friend feeling?</string>
+    <string name="emotions_calm_helper">Feeling upset? Breathe with me!</string>
+
+    <!-- Custom Cards -->
+    <string name="custom_cards_title">My Cards</string>
+    <string name="custom_cards_empty">No custom cards yet! Tap the + button to add a family photo and voice.</string>
+    <string name="custom_add_title">Add Custom Card</string>
+    <string name="custom_pick_photo">Pick Photo</string>
+    <string name="custom_photo_selected">Photo ready!</string>
+    <string name="custom_card_name_hint">Card name (e.g. Maa, Bottle)</string>
+    <string name="custom_record_voice">Record Voice</string>
+    <string name="custom_stop_recording">Stop Recording</string>
+    <string name="custom_voice_ready">Voice recorded!</string>
+    <string name="custom_save_card">Save Card</string>
+    <string name="custom_delete_card">Delete</string>
+
+    <!-- Spoken Numbers -->
+    <string name="number_word_1">One</string>
+    <string name="number_word_2">Two</string>
+    <string name="number_word_3">Three</string>
+    <string name="number_word_4">Four</string>
+    <string name="number_word_5">Five</string>
+    <string name="number_word_6">Six</string>
+    <string name="number_word_7">Seven</string>
+    <string name="number_word_8">Eight</string>
+    <string name="number_word_9">Nine</string>
+    <string name="number_word_10">Ten</string>
+    <string name="tap_stars_to_count">Tap the stars to count!</string>
+
+    <!-- Time Learning -->
     <string name="time_learning_menu">Time</string>
     <string name="time_visual_timer">Visual Timer</string>
     <string name="time_my_day">My Day</string>
     <string name="time_detective">Time Detective</string>
     <string name="time_analog_clock">Analog Clock</string>
-
-
-    <string name="maths_0">Easy Maths</string>
-        <string name="how_many_stars">How many stars?</string>
-        <string name="which_is_more">Which is more?</string>
-        <string name="which_is_less">Which is less?</string>
-    <string name="maths_1">Hard Maths</string>
-    <string name="iq_test">IQ Test</string>
-
-        <!-- Calm Audio Screen Category Headers -->
-        <string name="category_nature_sounds">Nature Sounds</string>
-        <string name="category_music_sounds">Musical Sounds</string>
-
-        <!-- Nature Sound Items -->
-        <string name="sound_rain">Rain</string>
-        <string name="sound_waves">Ocean Waves</string>
-        <string name="sound_forest">Forest Birds</string>
-        <string name="sound_birds">Bird Chirping</string>
-        <string name="sound_flute">Flute</string>
-
-        <!-- UI Elements -->
-        <string name="back_button">Back</string>
-        <string name="pause_button">Pause</string>
-        <string name="play_button">Play</string>
-        <string name="stop_button">Stop</string>
-        <string name="calm_background_desc">Calm Background</string>
-    <string name="close_button">Close\n</string>
-    <string name="category_nature_videos">Nature Videos</string>
-    <string name="video_ocean">Waves</string>
-    <string name="video_waterfall">Waterfall</string>
-    <string name="video_forest">Forest</string>
-    <string name="is_it_correct">Is it correct?</string>
-    <string name="tutorial_drag_finger">Tutorial Drag Finger</string>
-    <string name="unmute">" Unmute"</string>
-    <string name="mute">" Mute"</string>
-    <string name="time_flow">Time Flow\n</string>
+    <string name="time_flow">Time Flow</string>
     <string name="time_visual_alarm">Visual Alarm</string>
+    <string name="period_morning">Morning</string>
+    <string name="period_afternoon">Afternoon</string>
+    <string name="period_evening">Evening</string>
+    <string name="period_night">Night</string>
+    <string name="when_do_you_do_this">When do you do this?</string>
+    <string name="when_do_we_format">When do we %1$s?</string>
+    <string name="minutes_format">%1$d min</string>
+    <string name="great_job">Great Job!</string>
+    <string name="start_button">Start</string>
+    <string name="reset_button">Reset</string>
+    <string name="clock_speak_format">%1$s. It is %2$s.</string>
 
+    <!-- Routine Items -->
+    <string name="routine_wake_up_name">Wake Up</string>
+    <string name="routine_wake_up_desc">It is morning. We wake up.</string>
+    <string name="routine_brush_teeth_name">Brush Teeth</string>
+    <string name="routine_brush_teeth_desc">It is morning. I brush my teeth.</string>
+    <string name="routine_wear_id_name">Wear ID Card</string>
+    <string name="routine_wear_id_desc">It is morning. I wear my ID card.</string>
+    <string name="routine_go_to_school_name">Go to School</string>
+    <string name="routine_go_to_school_desc">It is morning. I go to school.</string>
+    <string name="routine_eat_lunch_name">Eat Lunch</string>
+    <string name="routine_eat_lunch_desc">It is afternoon. I eat lunch.</string>
+    <string name="routine_play_name">Play with Friends</string>
+    <string name="routine_play_desc">It is evening. I play with friends.</string>
+    <string name="routine_sleep_name">Sleep</string>
+    <string name="routine_sleep_desc">It is night. I go to sleep.</string>
+
+    <!-- Maths & Visual IQ -->
+    <string name="maths_0">Easy Maths</string>
+    <string name="maths_1">Hard Maths</string>
+    <string name="iq_test">Visual Quiz</string>
+    <string name="iq_memory_match_title">Memory Match</string>
+    <string name="iq_basket_sort_title">Basket Sort</string>
+    <string name="memory_pairs_found_format">Pairs: %1$d / %2$d</string>
+    <string name="memory_prompt">Find the matching picture pairs!</string>
+    <string name="basket_sort_prompt">Which basket does this belong in?</string>
+    <string name="basket_fruits">Fruits</string>
+    <string name="basket_animals">Animals</string>
+    <string name="basket_vehicles">Vehicles</string>
+    <string name="basket_stationery">School Items</string>
+    <string name="how_many_stars">How many stars?</string>
+    <string name="which_is_more">Which is more?</string>
+    <string name="which_is_less">Which is less?</string>
+    <string name="add_together_question">Count them all together!</string>
+    <string name="is_it_correct">Is this right?</string>
+    <string name="iq_pattern_prompt">What comes next?</string>
+    <string name="iq_odd_one_out_prompt">Which one is different?</string>
+    <string name="iq_same_count_prompt">Find the same number!</string>
+    <string name="question_progress_format">Question %1$d / %2$d</string>
+    <string name="score_format">Stars: %1$d</string>
+    <string name="well_done_title">Well Done!</string>
+    <string name="stars_earned_format">%1$d / %2$d</string>
+    <string name="try_again_gentle">Try another one!</string>
+
+    <!-- Progress Report -->
+    <string name="progress_report_title">Progress Report</string>
+    <string name="progress_total_stars_format">Total Stars: %1$d</string>
+    <string name="progress_sessions_format">%1$d rounds</string>
+    <string name="progress_best_format">Best: %1$d%%</string>
+    <string name="progress_no_data">Play activities to see student progress charts here!</string>
+    <string name="progress_add_student">Add Student</string>
+    <string name="progress_student_name_hint">Student name</string>
+
+    <!-- Common Controls & Settings -->
+    <string name="back_button">Back</string>
+    <string name="pause_button">Pause</string>
+    <string name="play_button">Play</string>
+    <string name="stop_button">Stop</string>
+    <string name="close_button">Close</string>
+    <string name="next_button">Next</string>
+    <string name="previous_button">Previous</string>
+    <string name="play_audio_button">Listen</string>
+    <string name="tap_to_hear">Tap to hear</string>
+    <string name="play_again">Play Again</string>
+    <string name="done_button">Done</string>
+    <string name="unmute">Music Off</string>
+    <string name="mute">Music On</string>
+    <string name="voice_on">Voice On</string>
+    <string name="voice_off">Voice Off</string>
+    <string name="settings_title">Settings</string>
+    <string name="parent_hold_hint">Parents: Hold 3s</string>
+    <string name="pin_screen_lock">Child Lock</string>
+    <string name="exit_app">Exit App</string>
+
+    <!-- Calm Videos & Audio Customizations -->
+    <string name="calm_scene_aquarium">Koi Pond</string>
+    <string name="calm_video_missing_hint">Place %1$s in assets/media/ to play this video</string>
+    <string name="sfx_on">Game Sounds On</string>
+    <string name="sfx_off">Game Sounds Off</string>
+    <string name="voice_speed_normal">Voice: Normal</string>
+    <string name="voice_speed_slow">Voice: Slow</string>
 </resources>

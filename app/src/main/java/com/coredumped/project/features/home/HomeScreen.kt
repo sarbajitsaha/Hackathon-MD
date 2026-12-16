@@ -1,233 +1,107 @@
 package com.coredumped.project.features.home
 
-import android.app.Activity
-import android.content.Context
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.coredumped.project.R
-import com.coredumped.project.common.utils.findActivity
-import kotlin.math.min as mathMin
+import com.coredumped.project.common.components.ParentGateButton
+import com.coredumped.project.common.components.TwinkleMenuHubScaffold
+import com.coredumped.project.common.components.TwinkleTileCard
 
-@Composable
-fun HomeScreen(navController: NavController) {
-    val configuration = LocalConfiguration.current
-    val screenWidth = configuration.screenWidthDp
-
-    val categories = listOf(
-        CategoryData(
-            text = "Daily Activity",
-            imageResId = R.drawable.brush,
-            color = Color(0xFF4CAF50),
-            route = "daily_activity"
-        ),
-        CategoryData(
-            text = "Learning",
-            imageResId = R.drawable.learning,
-            color = Color(0xFFFFC107),
-            route = "learning"
-        ),
-        CategoryData(
-            text = "IQ",
-            imageResId = R.drawable.iq,
-            color = Color(0xFF2196F3),
-            route = "iq"
-        ),
-        CategoryData(
-            text = "Calm",
-            imageResId = R.drawable.calm,
-            color = Color(0xFF9C27B0),
-            route = "calm"
-        )
-    )
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Background image
-        Image(
-            painter = painterResource(id = R.drawable.homescreen),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-
-        // Single Row layout for horizontal arrangement
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            categories.forEach { category ->
-                CategoryItem(
-                    text = category.text,
-                    imageResId = category.imageResId,
-                    color = category.color,
-                    onClick = { navController.navigate(category.route) },
-                    itemCount = categories.size
-                )
-            }
-        }
-
-        // Close button
-        val context = LocalContext.current
-        val buttonSize = mathMin(64f, screenWidth * 0.12f).dp
-        val iconSize = mathMin(32f, screenWidth * 0.06f).dp
-
-        Box(
-            modifier = Modifier
-                .padding(16.dp)
-                .size(buttonSize)
-                .shadow(4.dp, CircleShape)
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFFFF9500),
-                            Color(0xFFFF2D55),
-                            Color(0xFF5856D6)
-                        )
-                    )
-                )
-                .clickable { context.findActivity()?.finish() }
-                .align(Alignment.TopStart),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(iconSize)
-            )
-        }
-
-        // Settings button
-        Box(
-            modifier = Modifier
-                .padding(16.dp)
-                .size(buttonSize)
-                .shadow(4.dp, CircleShape)
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFFFF9500),
-                            Color(0xFFFF2D55),
-                            Color(0xFF5856D6)
-                        )
-                    )
-                )
-                .clickable { navController.navigate("settings") }
-                .align(Alignment.TopEnd),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Settings,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(iconSize)
-            )
-        }
-    }
-}
-
-data class CategoryData(
-    val text: String,
-    val imageResId: Int,
-    val color: Color,
+private data class HomeCategory(
+    @StringRes val labelRes: Int,
+    @DrawableRes val imageResId: Int,
     val route: String
 )
 
 @Composable
-fun CategoryItem(
-    text: String,
-    imageResId: Int,
-    color: Color,
-    onClick: () -> Unit,
-    itemCount: Int = 4
-) {
-    val configuration = LocalConfiguration.current
-    val screenWidth = configuration.screenWidthDp
+fun HomeScreen(navController: NavController) {
+    val categories = listOf(
+        HomeCategory(R.string.category_daily_activity, R.drawable.daily_activity, "daily_activity"),
+        HomeCategory(R.string.category_learning, R.drawable.learning, "learning"),
+        HomeCategory(R.string.category_iq, R.drawable.iq, "iq"),
+        HomeCategory(R.string.category_calm, R.drawable.calm, "calm")
+    )
 
-    // Calculate available width per item (accounting for padding)
-    val availableWidthPerItem = (screenWidth - (16 * (itemCount + 1))) / itemCount
-
-    // Calculate responsive font size based on available width
-    val fontSize = mathMin(18f, availableWidthPerItem * 0.15f).sp
-
-    Column(
-        modifier = Modifier
-            .width((availableWidthPerItem).dp)
-            .padding(4.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.3f))
-            .clickable(onClick = onClick)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    TwinkleMenuHubScaffold(
+        title = stringResource(R.string.app_name),
+        startContent = {
+            Surface(
+                modifier = Modifier.clickable { navController.navigate("talk_board") },
+                shape = RoundedCornerShape(28.dp),
+                color = Color.White,
+                shadowElevation = 5.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 6.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.talk_aac),
+                        contentDescription = stringResource(R.string.talk_board_title),
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(19.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Text(
+                        text = stringResource(R.string.talk_board_title),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF00695C)
+                    )
+                }
+            }
+        },
+        endContent = {
+            ParentGateButton(
+                onUnlocked = { navController.navigate("settings") },
+                buttonSize = 52.dp,
+                iconSize = 26.dp,
+                outerPadding = 0.dp
+            )
+        }
     ) {
-        // Image takes maximum possible space
-        Image(
-            painter = painterResource(id = imageResId),
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .aspectRatio(1f) // Keep image square
-                .clip(RoundedCornerShape(8.dp)),
-            contentScale = ContentScale.Crop
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Text with adaptive size and overflow handling
-        Text(
-            text = stringResource(id = getLabelRes(text)),
-            fontWeight = FontWeight.Bold,
-            fontSize = fontSize,
-            color = Color.Black,
-            textAlign = TextAlign.Center,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 2.dp)
-        )
+                .fillMaxHeight(0.82f),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            categories.forEach { category ->
+                TwinkleTileCard(
+                    label = stringResource(category.labelRes),
+                    imageResId = category.imageResId,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    onClick = { navController.navigate(category.route) }
+                )
+            }
+        }
     }
 }
-
-private fun getLabelRes(text: String): Int {
-    return when (text) {
-        "Daily Activity" -> R.string.category_daily_activity
-        "Learning" -> R.string.category_learning
-        "IQ" -> R.string.category_iq
-        "Calm" -> R.string.category_calm
-        else -> R.string.test // Fallback
-    }
-}
-

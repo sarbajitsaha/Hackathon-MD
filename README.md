@@ -1,44 +1,32 @@
 ## Overview
 
-Free, offline Android application designed to support children aged 5-13 with intellectual disabilities, such as autism spectrum disorder (ASD), Down syndrome, or developmental delays. 
+**Twinkle** is a free, completely offline Android application built to support children aged 5–13 with intellectual disabilities (such as Autism Spectrum Disorder, Down syndrome, or developmental delays) at NGOs and low-income households.
 
-Developed for a NGO targeting low-income families, the app emphasizes simplicity, small file size, and complete offline functionality. It draws inspiration from apps like AutiSpark, focusing on visual, interactive tools to foster cognitive development, daily routines, emotional regulation, and progress tracking.
-
-The app is bilingual (English, Hindi and Bengali) to cater to regional users.
+Designed for 2 GB+ RAM Android phones (Android 7.0+ / API 24) in English, Bengali (`বাংলা`), and Hindi (`हिंदी`), Twinkle prioritizes calm sensory ergonomics, visual-first learning, zero distracting ads, and a compact APK footprint.
 
 ## Key Features
 
-### Core Modules
-- **Daily Activity**: Create and follow daily routines using drag-and-drop icons (e.g., wake up, brush teeth, eat). Includes timers and audio narration for predictability and anxiety reduction.
-- **Learning**: Interactive cards for building vocabulary, colors, shapes, animals, and emotions. Tap to flip, hear pronunciations, or match pairs. Supports visual-only mode for non-readers.
-- **Calming Ideas**: Sensory activities like soothing sounds, or simple animations to help manage overstimulation.
-- **IQ Test**: Visual-based quizzes (e.g., pattern recognition, memory games) to track cognitive progress. Automated scoring with local charts; not a clinical tool but for parental insights.
+- **1-Tap AAC Talk Board**: Quick communication tiles (*Water, Hungry, Toilet, Hurt, Too Loud, Tired, Happy, Sad, Help*) with multi-language voice output accessible directly from Home or Daily Activity.
+- **Daily Activity**:
+  - Visual video routines (*Brush, Hand Wash, Socialize*)
+  - Interactive **Daily Routine Checklist** with celebratory star progress
+  - Offline **My ID Card** storing student name, guardian, emergency phone, and home/school address with read-aloud support
+- **Learning**:
+  - **Phonics / Regional Letters (`অ-আ` / `अ-आ` / `A-Z`)**, **Numbers (interactive ten-frame stars)**, **English ABC**, **Fruits, Animals, Vehicles, Stationery, Shapes, Days**
+  - **Indian Money (`₹`)**: Learn real `₹1–₹100` coins & notes + interactive Shop Game
+  - **Traffic Safety**: Interactive animated road + zebra crossing signal game
+  - **Emotions**: Expressive visual emotion cards + quiz with 1-tap breathing support
+  - **Time Learning**: Visual Timer, Analog Clock, My Day, and Time Detective
+  - **Custom Cards**: Parent-gated photo + recorded voice flashcards stored offline
+- **Calming Tools**:
+  - Pure-Kotlin OpenGL ES **Wave Game** with low-tier bright colors & tap/poke splashes
+  - **Breathing Lotus** guided inhale/hold/exhale circle
+  - **Finger Paint & Shape Tracing Pad**
+  - **Pop Bubbles**, **Calming Audio**, and **Calming Videos**
+- **IQ & Cognitive Games**: **Easy Maths**, **Hard Maths**, **Visual Quiz**, **Memory Match**, and **Basket Sort**, all feeding an offline multi-student **Progress Report** in Parent Settings.
 
-### Additional Highlights
-- **Bilingual Support**: Toggle between English, Hindi and Bengali via settings. Uses localized strings and pre-recorded audio.
-- **Accessibility**: Large icons, high-contrast colors, voice-over compatibility, and positive reinforcement (stars, sounds).
-- **Target Users**: Children who may be non-verbal or non-literate initially; low-tech parents in resource-poor settings.
+## Verification
 
-## Technology Stack
-
-- **Platform**: Android
-- **Language**: Kotlin.
-- **UI Framework**: Jetpack Compose (lightweight, declarative UI).
-- **Navigation**: Navigation Compose.
-- **Media**: MediaPlayer for audio playback.
-- **Localization**: Android's built-in resources (strings.xml for English/Bengali).
-- **Build Tools**: Android Studio, Gradle with R8/ProGuard for APK shrinking.
-
-The app is optimized for low-end devices (2 GB+ RAM) and small APK size through compressed assets.
-
-## Usage
-
-1. Launch the app: You'll see the home dashboard with 4 large buttons:
-   - **Daily Activity**: Build/view routines.
-   - **IQ**: Take a simple visual quiz and view scores.
-   - **Learning**: Browse/interact with flashcards.
-   - **Calm**: Access relaxation tools.
-2. Toggle language in Settings (gear icon on dashboard).
-3. Customize: In Learning or Daily Activity, use the "+" button to add from gallery or record audio. //TODO
-4. Track Progress: After quizzes, view charts in the IQ section. //TODO
-
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease
+```

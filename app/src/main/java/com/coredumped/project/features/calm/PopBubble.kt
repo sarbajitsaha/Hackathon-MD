@@ -1,6 +1,5 @@
 package com.coredumped.project.features.calm
 
-import android.media.MediaPlayer
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.RepeatMode
@@ -10,32 +9,24 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -44,9 +35,15 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.coredumped.project.R
+import com.coredumped.project.common.components.AppBackButton
+import com.coredumped.project.common.components.AppIcons
+import com.coredumped.project.common.utils.SoundEffects
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -59,16 +56,16 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 val bubbleColors = listOf(
-    Color(0xFF00BFFF), // Bright Blue (from Darker Blue)
-    Color(0xFFFF073A), // Neon Red (from Darker Red)
-    Color(0xFFBF00FF), // Electric Purple (from Darker Purple)
-    Color(0xFFFF9900), // Vibrant Orange (from Darker Orange)
-    Color(0xFF39FF14), // Neon Green (from Darker Green)
-    Color(0xFFFF4500), // Bright Red-Orange (from Darker Red-Orange)
-    Color(0xFFFFFF00), // Bright Yellow (from Darker Yellow)
-    Color(0xFF00F5D4), // Bright Teal (from Darker Teal)
-    Color(0xFFF72585), // Neon Magenta/Pink (from Darker Lavender)
-    Color(0xFFFF6B6B)  // Bright Coral (from Darker Coral)
+    Color(0xFF00BFFF),
+    Color(0xFFFF073A),
+    Color(0xFFBF00FF),
+    Color(0xFFFF9900),
+    Color(0xFF39FF14),
+    Color(0xFFFF4500),
+    Color(0xFFFFFF00),
+    Color(0xFF00F5D4),
+    Color(0xFFF72585),
+    Color(0xFFFF6B6B)
 )
 
 @Composable
@@ -81,22 +78,23 @@ fun PopBubbleScreen(navController: NavController) {
     val screenHeight = with(density) { configuration.screenHeightDp.dp.toPx() }
 
     val minDimension = min(screenWidth, screenHeight)
-
     val minBubbleRadius = minDimension * 0.08f
     val maxBubbleRadius = minDimension * 0.12f
 
-    val popSound = remember { com.coredumped.project.common.utils.AssetMediaHelper.createMediaPlayer(context, "bubble_pop.mp3")!! }
+    LaunchedEffect(Unit) {
+        SoundEffects.init(context)
+    }
+
     val bubbles = remember { mutableStateListOf<Bubble>() }
     val particles = remember { mutableStateListOf<BubbleParticle>() }
     val coroutineScope = rememberCoroutineScope()
-    val spawnDelay = remember { mutableStateOf(1000L) }
-    val lastPopTime = remember { mutableStateOf(0L) }
-    val popRate = remember { mutableStateOf(0f) }
-    val updateTrigger = remember { mutableStateOf(0) }
+    val spawnDelay = remember { mutableLongStateOf(900L) }
+    val lastPopTime = remember { mutableLongStateOf(0L) }
+    val frameTick = remember { mutableLongStateOf(0L) }
     val showTutorial = remember { mutableStateOf(true) }
     val tutorialShown = remember { mutableStateOf(false) }
 
-    val screenDimensions = remember {
+    val screenDimensions = remember(screenWidth, screenHeight) {
         ScreenDimensions(
             width = screenWidth,
             height = screenHeight,
@@ -105,42 +103,54 @@ fun PopBubbleScreen(navController: NavController) {
         )
     }
 
+    // Frame-paced delta-time simulation loop (smooth across 30/60Hz budget devices)
     LaunchedEffect(Unit) {
+        var lastNanos = 0L
         while (true) {
-            delay(16)
-            val currentTime = System.currentTimeMillis()
-            bubbles.forEach { bubble ->
-                if (bubble.isTutorial.not() && !bubble.isPopping) {
-                    bubble.y -= bubble.speed
+            withFrameNanos { frameNanos ->
+                if (lastNanos == 0L) {
+                    lastNanos = frameNanos
                 }
+                val dtScale = (((frameNanos - lastNanos) / 16_666_667.0).toFloat()).coerceIn(0.25f, 2.5f)
+                lastNanos = frameNanos
+
+                val currentTime = System.currentTimeMillis()
+                for (i in 0 until bubbles.size) {
+                    val bubble = bubbles[i]
+                    if (!bubble.isTutorial && !bubble.isPopping) {
+                        bubble.y -= bubble.speed * dtScale
+                    }
+                }
+                for (i in 0 until particles.size) {
+                    val particle = particles[i]
+                    particle.x += particle.vx * dtScale
+                    particle.y += particle.vy * dtScale
+                    particle.alpha -= 0.022f * dtScale
+                }
+                bubbles.removeAll { it.y + it.radius < 0f || (it.isPopping && it.scale.value <= 0f) }
+                particles.removeAll { it.alpha <= 0f }
+
+                val elapsedSincePop = currentTime - lastPopTime.longValue
+                val popRate = if (elapsedSincePop in 1L..999L) 1000f / elapsedSincePop else 0f
+                spawnDelay.longValue = (1000f - (popRate * 100f)).toLong().coerceIn(250L, 800L)
+                frameTick.longValue = frameNanos
             }
-            particles.forEach { particle ->
-                particle.x += particle.vx
-                particle.y += particle.vy
-                particle.alpha -= 0.02f
-            }
-            bubbles.removeAll { it.y + it.radius < 0 || (it.isPopping && it.scale.value <= 0f) }
-            particles.removeAll { it.alpha <= 0f }
-            if (currentTime - lastPopTime.value < 1000L) {
-                popRate.value = 1f / ((currentTime - lastPopTime.value) / 1000f)
-            } else {
-                popRate.value = 0f
-            }
-            spawnDelay.value = (1000f - (popRate.value * 100f)).toLong().coerceIn(200L, 800L)
-            updateTrigger.value++
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(screenDimensions) {
         while (true) {
-            delay(spawnDelay.value)
+            delay(spawnDelay.longValue)
+            if (bubbles.size >= 14) continue
             val y = screenDimensions.height + 50f
             var attempts = 0
             var spawned = false
             while (attempts < 10 && !spawned) {
                 attempts++
-                val radius = Random.nextFloat() * (screenDimensions.maxRadius - screenDimensions.minRadius) + screenDimensions.minRadius
-                val x = Random.nextFloat() * (screenDimensions.width - 2 * radius) + radius
+                val radius = Random.nextFloat() *
+                    (screenDimensions.maxRadius - screenDimensions.minRadius) +
+                    screenDimensions.minRadius
+                val x = Random.nextFloat() * (screenDimensions.width - 2 * radius).coerceAtLeast(1f) + radius
                 val minSpeed = screenDimensions.height * 0.004f
                 val maxSpeed = screenDimensions.height * 0.01f
                 val speed = Random.nextFloat() * (maxSpeed - minSpeed) + minSpeed
@@ -158,10 +168,31 @@ fun PopBubbleScreen(navController: NavController) {
         }
     }
 
+    fun popBubble(bubble: Bubble) {
+        coroutineScope.launch {
+            bubble.isPopping = true
+            bubble.scale.animateTo(0f, animationSpec = tween(280))
+        }
+        val minParticleRadius = bubble.radius * 0.05f
+        val maxParticleRadius = bubble.radius * 0.1f
+        repeat(Random.nextInt(8, 12)) {
+            val angle = Random.nextFloat() * 2f * PI.toFloat()
+            val particleSpeed = Random.nextFloat() * 10f + 5f
+            val vx = cos(angle) * particleSpeed
+            val vy = sin(angle) * particleSpeed
+            val particleRadius = Random.nextFloat() * (maxParticleRadius - minParticleRadius) + minParticleRadius
+            particles.add(
+                BubbleParticle(bubble.x, bubble.y, vx, vy, particleRadius, color = bubble.color)
+            )
+        }
+        SoundEffects.playPop(context)
+        lastPopTime.longValue = System.currentTimeMillis()
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = R.drawable.pop_bubble_background),
-            contentDescription = "Background",
+            contentDescription = stringResource(R.string.calm_background_desc),
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
@@ -171,124 +202,80 @@ fun PopBubbleScreen(navController: NavController) {
                 .fillMaxSize()
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
-                        bubbles.forEach { bubble ->
+                        for (i in bubbles.indices.reversed()) {
+                            val bubble = bubbles[i]
                             if (!bubble.isPopping) {
-                                val dist = sqrt((offset.x - bubble.x).pow(2) + (offset.y - bubble.y).pow(2))
+                                val dist = sqrt(
+                                    (offset.x - bubble.x).pow(2) + (offset.y - bubble.y).pow(2)
+                                )
                                 if (dist <= bubble.radius * 1.5f) {
-                                    coroutineScope.launch {
-                                        bubble.isPopping = true
-                                        bubble.scale.animateTo(0f, animationSpec = tween(300))
-                                    }
-                                    val minParticleRadius = bubble.radius * 0.05f
-                                    val maxParticleRadius = bubble.radius * 0.1f
-                                    repeat(Random.nextInt(8, 12)) {
-                                        val angle = Random.nextFloat() * 2 * PI.toFloat()
-                                        val particleSpeed = Random.nextFloat() * 10 + 5
-                                        val vx = cos(angle) * particleSpeed
-                                        val vy = sin(angle) * particleSpeed
-                                        val particleRadius = Random.nextFloat() * (maxParticleRadius - minParticleRadius) + minParticleRadius
-                                        particles.add(BubbleParticle(bubble.x, bubble.y, vx, vy, particleRadius, color = bubble.color))
-                                    }
-                                    if (popSound.isPlaying) {
-                                        popSound.pause()
-                                        popSound.seekTo(0)
-                                    }
-                                    popSound.start()
-                                    lastPopTime.value = System.currentTimeMillis()
+                                    popBubble(bubble)
                                     if (showTutorial.value) {
                                         showTutorial.value = false
                                     }
-                                    return@forEach
+                                    break
                                 }
                             }
                         }
                     }
                 }
         ) {
-            updateTrigger.value // Trigger redraw
-            bubbles.forEach { bubble ->
+            frameTick.longValue // Observe frame tick to trigger redraw
+            for (i in 0 until bubbles.size) {
+                val bubble = bubbles[i]
                 val alpha = if (bubble.isPopping) bubble.scale.value else 1f
                 val scaledRadius = bubble.radius * bubble.scale.value
 
-                // --- START OF FIX ---
-                // Only draw if the bubble is visible (radius > 0) to prevent crash
                 if (scaledRadius > 0f) {
                     val center = Offset(bubble.x, bubble.y)
 
-                    // 1. Define a radial gradient for the glow effect.
-                    val glowBrush = Brush.radialGradient(
-                        colors = listOf(bubble.color.copy(alpha = 0.4f * alpha), Color.Transparent),
-                        center = center,
-                        radius = scaledRadius * 1.3f // Make the glow slightly larger than the bubble
-                    )
-
-                    // 2. Draw the glow effect behind the main bubble.
+                    // Layered soft glow circles (avoids per-frame Brush.radialGradient allocations)
                     drawCircle(
-                        brush = glowBrush,
-                        radius = scaledRadius * 1.3f,
+                        color = bubble.color.copy(alpha = 0.14f * alpha),
+                        radius = scaledRadius * 1.28f,
+                        center = center
+                    )
+                    drawCircle(
+                        color = bubble.color.copy(alpha = 0.24f * alpha),
+                        radius = scaledRadius * 1.12f,
                         center = center
                     )
 
-                    // 3. Draw the main bubble body with higher opacity to make it look solid.
+                    // Main bubble body
                     drawCircle(
                         color = bubble.color.copy(alpha = alpha * 0.9f),
                         radius = scaledRadius,
                         center = center
                     )
 
-                    // 4. Keep the white highlight for a nice shine.
+                    // Specular shine highlight
                     drawCircle(
                         color = Color.White.copy(alpha = alpha * 0.7f),
                         radius = scaledRadius / 3.5f,
-                        center = center + Offset(-scaledRadius / 3, -scaledRadius / 3)
+                        center = center + Offset(-scaledRadius / 3f, -scaledRadius / 3f)
                     )
                 }
-                // --- END OF FIX ---
             }
-            particles.forEach { particle ->
+            for (i in 0 until particles.size) {
+                val particle = particles[i]
                 drawCircle(
-                    color = particle.color.copy(alpha = particle.alpha * 0.3f),
+                    color = particle.color.copy(alpha = (particle.alpha * 0.45f).coerceIn(0f, 1f)),
                     radius = particle.radius,
                     center = Offset(particle.x, particle.y)
                 )
             }
         }
 
-        Box(
-            modifier = Modifier
-                .padding(16.dp)
-                .size(64.dp)
-                .shadow(4.dp, CircleShape)
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFFFF9500),  // Orange
-                            Color(0xFFFF2D55),  // Pink
-                            Color(0xFF5856D6)   // Purple
-                        )
-                    )
-                )
-                .clickable { navController.popBackStack() }
-                .align(Alignment.TopStart),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.ArrowBack,
-                contentDescription = "Back",
-                tint = Color.White,
-                modifier = Modifier.size(48.dp)
-            )
-        }
+        AppBackButton(
+            onClick = { navController.popBackStack() },
+            modifier = Modifier.align(Alignment.TopStart)
+        )
 
         if (showTutorial.value && bubbles.isNotEmpty() && tutorialShown.value) {
             TutorialFinger(
                 bubbles = bubbles,
                 onComplete = { showTutorial.value = false },
-                coroutineScope = coroutineScope,
-                popSound = popSound,
-                particles = particles,
-                screenDimensions = screenDimensions
+                onPopTutorialBubble = { popBubble(it) }
             )
         }
     }
@@ -302,28 +289,24 @@ data class ScreenDimensions(
 )
 
 @Composable
-fun TutorialFinger(
+private fun TutorialFinger(
     bubbles: List<Bubble>,
     onComplete: () -> Unit,
-    coroutineScope: kotlinx.coroutines.CoroutineScope,
-    popSound: MediaPlayer,
-    particles: MutableList<BubbleParticle>,
-    screenDimensions: ScreenDimensions
+    onPopTutorialBubble: (Bubble) -> Unit
 ) {
     if (bubbles.isEmpty()) return
 
     val tutorialBubble = remember { bubbles.first() }
-
     val targetX = tutorialBubble.x
     val targetY = tutorialBubble.y
     tutorialBubble.isTutorial = true
 
     val density = LocalDensity.current
-    val fingerSize = (tutorialBubble.radius * 0.8f).dp
+    val fingerSize = with(density) { (tutorialBubble.radius * 0.9f).toDp() }.coerceIn(48.dp, 72.dp)
     val fingerSizePx = with(density) { fingerSize.toPx() }
 
-    val fingerX = remember { Animatable(bubbles.first().x + 200f) }
-    val fingerY = remember { Animatable(bubbles.first().y) }
+    val fingerX = remember { Animatable(targetX + 200f) }
+    val fingerY = remember { Animatable(targetY) }
     val fingerScale = remember { Animatable(1f) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "fingerPulse")
@@ -344,25 +327,7 @@ fun TutorialFinger(
         delay(1000)
         fingerScale.animateTo(0.7f, animationSpec = tween(200))
         fingerScale.animateTo(1f, animationSpec = tween(200))
-        coroutineScope.launch {
-            tutorialBubble.isPopping = true
-            tutorialBubble.scale.animateTo(0f, animationSpec = tween(300))
-        }
-        val minParticleRadius = tutorialBubble.radius * 0.05f
-        val maxParticleRadius = tutorialBubble.radius * 0.1f
-        repeat(Random.nextInt(8, 12)) {
-            val angle = Random.nextFloat() * 2 * PI.toFloat()
-            val particleSpeed = Random.nextFloat() * 10 + 5
-            val vx = cos(angle) * particleSpeed
-            val vy = sin(angle) * particleSpeed
-            val particleRadius = Random.nextFloat() * (maxParticleRadius - minParticleRadius) + minParticleRadius
-            particles.add(BubbleParticle(tutorialBubble.x, tutorialBubble.y, vx, vy, particleRadius, color = tutorialBubble.color))
-        }
-        if (popSound.isPlaying) {
-            popSound.pause()
-            popSound.seekTo(0)
-        }
-        popSound.start()
+        onPopTutorialBubble(tutorialBubble)
         delay(800)
         fingerX.animateTo(fingerX.value + 300f, animationSpec = tween(500))
         delay(200)
@@ -371,7 +336,12 @@ fun TutorialFinger(
 
     Box(
         modifier = Modifier
-            .offset { Offset(fingerX.value - fingerSizePx / 2, fingerY.value - fingerSizePx / 2).toIntOffset() }
+            .offset {
+                IntOffset(
+                    (fingerX.value - fingerSizePx / 2f).toInt(),
+                    (fingerY.value - fingerSizePx / 2f).toInt()
+                )
+            }
             .size(fingerSize)
             .graphicsLayer {
                 scaleX = fingerScale.value * pulseScale
@@ -379,7 +349,7 @@ fun TutorialFinger(
             }
     ) {
         Icon(
-            imageVector = Icons.Default.TouchApp,
+            imageVector = AppIcons.TouchApp,
             contentDescription = null,
             tint = Color.Black.copy(alpha = 0.3f),
             modifier = Modifier
@@ -387,15 +357,13 @@ fun TutorialFinger(
                 .offset(2.dp, 2.dp)
         )
         Icon(
-            imageVector = Icons.Default.TouchApp,
-            contentDescription = "Tap to pop bubble",
+            imageVector = AppIcons.TouchApp,
+            contentDescription = stringResource(R.string.tutorial_drag_finger),
             tint = Color.White,
             modifier = Modifier.size(fingerSize)
         )
     }
 }
-
-private fun Offset.toIntOffset() = androidx.compose.ui.unit.IntOffset(x.toInt(), y.toInt())
 
 data class Bubble(
     var x: Float,
@@ -419,12 +387,12 @@ data class BubbleParticle(
 )
 
 private fun willCollideWithAny(newBubble: Bubble, existingBubbles: List<Bubble>): Boolean {
-    existingBubbles.forEach { existing ->
+    for (existing in existingBubbles) {
         val dx = abs(newBubble.x - existing.x)
         val deltaY0 = newBubble.y - existing.y
         val relVel = existing.speed - newBubble.speed
         val rSum = newBubble.radius + existing.radius
-        if (relVel < 0) {
+        if (relVel < 0f) {
             if (dx < rSum) return true
         } else {
             val minDist = sqrt(dx.pow(2) + deltaY0.pow(2))

@@ -1,29 +1,58 @@
 package com.coredumped.project.features.learning.time
 
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.media.Ringtone
-import android.net.Uri
+import android.media.RingtoneManager
 import android.util.Log
-import kotlin.math.min as mathMin
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,62 +61,45 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.min
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
 import com.coredumped.project.R
-import kotlinx.coroutines.delay
-import kotlin.math.cos
-import kotlin.math.min
-import kotlin.math.sin
-import kotlin.random.Random
-import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
+import com.coredumped.project.common.components.AppIcons
+import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.utils.SpeechHelper
 import com.coredumped.project.features.learning.time.components.ConfettiParticle
-import com.coredumped.project.features.learning.time.components.LearningBackButton
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun VisualTimerScreen(navController: NavController) {
-    val configuration = LocalConfiguration.current
     val context = LocalContext.current
 
-    // --- Timer State ---
     // --- Timer State ---
     var selectedMinutes by remember { mutableIntStateOf(5) }
     var totalSeconds by remember { mutableLongStateOf(selectedMinutes * 60L) }
     var remainingSeconds by remember { mutableLongStateOf(totalSeconds) }
     var isRunning by remember { mutableStateOf(false) }
-    // For accurate timing:
     var endTime by remember { mutableLongStateOf(0L) }
 
-    // --- Alarm State ---
+    // --- Alarm & Celebration State ---
     var alarmRingtone by remember { mutableStateOf<Ringtone?>(null) }
-
-    // --- Video State ---
-    var showVideo by remember { mutableStateOf(false) }
-    var exoPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
+    var showBunnyCelebration by remember { mutableStateOf(false) }
 
     // --- Animations ---
-
-    // 1. Smooth Sweep
     val elapsedSeconds = (totalSeconds - remainingSeconds).toFloat()
     val animatedElapsedSeconds by animateFloatAsState(
         targetValue = elapsedSeconds,
@@ -95,7 +107,6 @@ fun VisualTimerScreen(navController: NavController) {
         label = "timer_sweep"
     )
 
-    // 2. Pulsing Effect
     val infiniteTransition = rememberInfiniteTransition(label = "pulse_transition")
     val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -107,41 +118,11 @@ fun VisualTimerScreen(navController: NavController) {
         label = "pulse_alpha"
     )
 
-    // 3. Confetti System
     var showConfetti by remember { mutableStateOf(false) }
     val confettiParticles = remember { List(100) { ConfettiParticle() } }
 
-    // Initialize ExoPlayer
-    DisposableEffect(context) {
-        val player = ExoPlayer.Builder(context).build()
-        exoPlayer = player
-        
-        // Prepare the media item (Rabbit eating carrot)
-        val videoUri = com.coredumped.project.common.utils.AssetMediaHelper.getAssetUri("rabbit_eating_carrot.mp4")
-        val mediaItem = MediaItem.fromUri(videoUri)
-        player.setMediaItem(mediaItem)
-        player.repeatMode = Player.REPEAT_MODE_ONE // Loop indefinitely
-        player.prepare()
-
-        onDispose {
-            player.release()
-        }
-    }
-
-    // Function to play video
-    fun playVideo() {
-        exoPlayer?.let { player ->
-            player.seekTo(0)
-            player.play()
-        }
-    }
-
-    // Function to stop video
-    fun stopVideo() {
-        exoPlayer?.let { player ->
-            player.pause()
-        }
-        showVideo = false
+    fun stopCelebration() {
+        showBunnyCelebration = false
     }
 
     // --- Timer Logic (Accurate) ---
@@ -169,8 +150,8 @@ fun VisualTimerScreen(navController: NavController) {
         if (remainingSeconds <= 0L && isRunning) {
             isRunning = false
             showConfetti = true
-            showVideo = true
-            playVideo() // Start ExoPlayer
+            showBunnyCelebration = true
+            SpeechHelper.speakRes(context, R.string.great_job)
             
              // Play Alarm
             try {
@@ -201,7 +182,7 @@ fun VisualTimerScreen(navController: NavController) {
                         ringtone.stop()
                     }
                 }
-                stopVideo()
+                stopCelebration()
             } catch (e: Exception) {
                 Log.e("TimerCleanup", "Error during cleanup: ${e.message}", e)
             }
@@ -237,38 +218,29 @@ fun VisualTimerScreen(navController: NavController) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Background
-        Image(
-            painter = painterResource(id = R.drawable.homescreen),
-            contentDescription = "Background Image",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            alpha = 1.0f
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White.copy(alpha = 0.3f))
-        )
-
-        // Main Layout
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        TwinkleActivityScaffold(
+            onBack = {
+                stopAlarm()
+                stopCelebration()
+                SpeechHelper.stop()
+                navController.popBackStack()
+            },
+            centerTitle = stringResource(R.string.time_visual_timer)
         ) {
-            // --- LEFT SIDE: ANIMATED TIMER ---
-            Box(
-                modifier = Modifier
-                    .weight(1.6f)
-                    .fillMaxHeight()
-                    .padding(8.dp)
-                    .padding(top = 32.dp),
-                contentAlignment = Alignment.Center
+            // Main Layout
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                // --- LEFT SIDE: ANIMATED TIMER ---
+                Box(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .fillMaxHeight()
+                        .padding(6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
@@ -282,8 +254,8 @@ fun VisualTimerScreen(navController: NavController) {
                         // 1. White Background
                         drawCircle(color = Color.White, radius = canvasRadius, center = center)
 
-                        // 2. Red Time Arc (only show if not showing video)
-                        if (!showVideo) {
+                        // 2. Red Time Arc (only show if not showing bunny celebration)
+                        if (!showBunnyCelebration) {
                             val progressFraction = if (totalSeconds > 0) animatedElapsedSeconds / totalSeconds else 0f
                             val sweepAngle = progressFraction * 360f
 
@@ -327,32 +299,18 @@ fun VisualTimerScreen(navController: NavController) {
                     }
 
 
-                    // Video Player (overlaid in the center when timer finishes)
-                    if (showVideo && exoPlayer != null) {
-                        Box(
+                    // Procedural Happy Bunny Eating Carrot Celebration (replaces 1.2 MB MP4)
+                    if (showBunnyCelebration) {
+                        HappyBunnyCarrotCanvas(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .align(Alignment.Center)
                                 .clip(CircleShape)
-                                .background(Color.Black),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            AndroidView(
-                                factory = { ctx ->
-                                    PlayerView(ctx).apply {
-                                        player = exoPlayer
-                                        useController = false
-                                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxSize()
-                            )
-                        }
+                        )
                     }
 
-                    // --- EMOJI ANIMATIONS (only show when video is not playing) ---
-                    if (!showVideo) {
+                    // --- EMOJI ANIMATIONS (only show when celebration is not playing) ---
+                    if (!showBunnyCelebration) {
                         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                             val boxSize = maxWidth
                             val radius = boxSize / 2
@@ -393,8 +351,7 @@ fun VisualTimerScreen(navController: NavController) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
-                    .padding(top = 40.dp),
+                    .padding(horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly
             ) {
@@ -404,8 +361,8 @@ fun VisualTimerScreen(navController: NavController) {
                     val seconds = remainingSeconds % 60
 
                     Text(
-                        text = String.format("%02d:%02d", minutes, seconds),
-                        fontSize = 60.sp,
+                        text = String.format(Locale.US, "%02d:%02d", minutes, seconds),
+                        fontSize = 52.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF212121)
                     )
@@ -413,7 +370,7 @@ fun VisualTimerScreen(navController: NavController) {
                     // Show "Great Job" only when finished
                     if (remainingSeconds == 0L && totalSeconds > 0L) {
                         Text(
-                            text = "Great Job!",
+                            text = stringResource(R.string.great_job),
                             fontSize = 32.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFF4CAF50)
@@ -427,7 +384,7 @@ fun VisualTimerScreen(navController: NavController) {
                     Button(
                         onClick = {
                             stopAlarm() // Stop alarm if still playing
-                            stopVideo() // Stop video
+                            stopCelebration()
                             isRunning = false
                             remainingSeconds = totalSeconds
                             showConfetti = false
@@ -439,9 +396,9 @@ fun VisualTimerScreen(navController: NavController) {
                         shape = RoundedCornerShape(36.dp),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reset", modifier = Modifier.size(32.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.reset_button), modifier = Modifier.size(32.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("RESET", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.reset_button), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
                 } else {
                     // --- RUNNING / SETUP STATE ---
@@ -470,12 +427,12 @@ fun VisualTimerScreen(navController: NavController) {
                                         .shadow(2.dp, CircleShape)
                                         .background(Color.White, CircleShape)
                                 ) {
-                                    Icon(Icons.Default.Remove, "Decrease", Modifier.size(24.dp), Color(0xFF424242))
+                                    Icon(AppIcons.Remove, "Decrease", Modifier.size(24.dp), Color(0xFF424242))
                                 }
 
                                 Text(
-                                    text = "$selectedMinutes min",
-                                    fontSize = 28.sp,
+                                    text = stringResource(R.string.minutes_format, selectedMinutes),
+                                    fontSize = 26.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF212121)
                                 )
@@ -509,7 +466,7 @@ fun VisualTimerScreen(navController: NavController) {
                                             totalSeconds = minutes * 60L
                                             remainingSeconds = totalSeconds
                                         },
-                                        modifier = Modifier.size(48.dp),
+                                        modifier = Modifier.size(44.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (selectedMinutes == minutes) Color(0xFFE53935) else Color.White
                                         ),
@@ -534,7 +491,7 @@ fun VisualTimerScreen(navController: NavController) {
                         onClick = { if (remainingSeconds > 0) isRunning = !isRunning },
                         modifier = Modifier
                             .fillMaxWidth(0.9f)
-                            .height(64.dp),
+                            .height(58.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isRunning) Color(0xFFFFA726) else Color(0xFF43A047),
                             disabledContainerColor = Color(0xFFBDBDBD)
@@ -544,14 +501,14 @@ fun VisualTimerScreen(navController: NavController) {
                         enabled = remainingSeconds > 0
                     ) {
                         Icon(
-                            imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isRunning) "Pause" else "Start",
+                            imageVector = if (isRunning) AppIcons.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (isRunning) stringResource(R.string.pause_button) else stringResource(R.string.start_button),
                             modifier = Modifier.size(32.dp),
                             tint = Color.White
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isRunning) "PAUSE" else "START",
+                            text = if (isRunning) stringResource(R.string.pause_button) else stringResource(R.string.start_button),
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -563,20 +520,21 @@ fun VisualTimerScreen(navController: NavController) {
                         TextButton(
                             onClick = {
                                 stopAlarm() // Stop alarm if playing
-                                stopVideo() // Stop video if playing
+                                stopCelebration()
                                 isRunning = false
                                 remainingSeconds = totalSeconds
                                 showConfetti = false
                             },
                             modifier = Modifier.height(40.dp)
                         ) {
-                            Text("RESET", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF757575))
+                            Text(stringResource(R.string.reset_button), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF757575))
                         }
                     } else {
                         Spacer(modifier = Modifier.height(40.dp))
                     }
                 }
             }
+        }
         }
 
         // Confetti
@@ -587,16 +545,138 @@ fun VisualTimerScreen(navController: NavController) {
                 }
             }
         }
+    }
+}
 
-        // Back Button
-        LearningBackButton(
-            onClick = {
-                stopAlarm()
-                stopVideo()
-                navController.popBackStack()
-            },
-            modifier = Modifier.align(Alignment.TopStart)
+@Composable
+private fun HappyBunnyCarrotCanvas(modifier: Modifier = Modifier) {
+    var timeSec by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var lastNanos = withFrameNanos { it }
+        while (isActive) {
+            val now = withFrameNanos { it }
+            val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.05f)
+            lastNanos = now
+            timeSec += dt
+        }
+    }
+
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        val cx = w * 0.5f
+        val cy = h * 0.56f
+        val r = size.minDimension * 0.5f
+
+        // Sunny pastel meadow circle backdrop
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(Color(0xFFB3E5FC), Color(0xFFE1F5FE), Color(0xFFA5D6A7))
+            )
         )
+        drawOval(
+            color = Color(0xFF66BB6A),
+            topLeft = Offset(-w * 0.1f, h * 0.68f),
+            size = Size(w * 1.2f, h * 0.45f)
+        )
+
+        val earWiggle = sin(timeSec * 5.2f) * 8f
+        val chewScale = 1f + sin(timeSec * 12f) * 0.045f
+        val headBob = sin(timeSec * 6f) * (r * 0.025f)
+
+        // Bunny Body
+        drawOval(
+            color = Color(0xFFFFFBF5),
+            topLeft = Offset(cx - r * 0.36f, cy + r * 0.06f),
+            size = Size(r * 0.72f, r * 0.62f)
+        )
+
+        // Floppy Ears
+        rotate(degrees = -12f + earWiggle, pivot = Offset(cx - r * 0.18f, cy - r * 0.25f + headBob)) {
+            drawOval(Color(0xFFFFFBF5), Offset(cx - r * 0.28f, cy - r * 0.74f + headBob), Size(r * 0.20f, r * 0.52f))
+            drawOval(Color(0xFFF8BBD0), Offset(cx - r * 0.24f, cy - r * 0.67f + headBob), Size(r * 0.12f, r * 0.38f))
+        }
+        rotate(degrees = 12f - earWiggle, pivot = Offset(cx + r * 0.18f, cy - r * 0.25f + headBob)) {
+            drawOval(Color(0xFFFFFBF5), Offset(cx + r * 0.08f, cy - r * 0.74f + headBob), Size(r * 0.20f, r * 0.52f))
+            drawOval(Color(0xFFF8BBD0), Offset(cx + r * 0.12f, cy - r * 0.67f + headBob), Size(r * 0.12f, r * 0.38f))
+        }
+
+        // Bunny Head
+        val headY = cy - r * 0.10f + headBob
+        drawOval(
+            color = Color(0xFFFFFBF5),
+            topLeft = Offset(cx - r * 0.36f * chewScale, headY - r * 0.30f),
+            size = Size(r * 0.72f * chewScale, r * 0.58f)
+        )
+
+        // Rosy cheeks
+        drawCircle(Color(0xFFFFAB91).copy(alpha = 0.65f), radius = r * 0.085f, center = Offset(cx - r * 0.22f, headY + r * 0.06f))
+        drawCircle(Color(0xFFFFAB91).copy(alpha = 0.65f), radius = r * 0.085f, center = Offset(cx + r * 0.22f, headY + r * 0.06f))
+
+        // Happy curved smiling eyes
+        val eyeY = headY - r * 0.07f
+        drawArc(
+            color = Color(0xFF3E2723),
+            startAngle = 195f,
+            sweepAngle = 150f,
+            useCenter = false,
+            topLeft = Offset(cx - r * 0.22f, eyeY - r * 0.05f),
+            size = Size(r * 0.14f, r * 0.10f),
+            style = Stroke(width = 5f, cap = StrokeCap.Round)
+        )
+        drawArc(
+            color = Color(0xFF3E2723),
+            startAngle = 195f,
+            sweepAngle = 150f,
+            useCenter = false,
+            topLeft = Offset(cx + r * 0.08f, eyeY - r * 0.05f),
+            size = Size(r * 0.14f, r * 0.10f),
+            style = Stroke(width = 5f, cap = StrokeCap.Round)
+        )
+
+        // Cute pink nose & chewing mouth
+        drawCircle(Color(0xFFF06292), radius = r * 0.045f, center = Offset(cx, headY + r * 0.03f))
+        drawCircle(
+            color = Color(0xFFE91E63),
+            radius = r * (0.03f + 0.02f * kotlin.math.abs(sin(timeSec * 12f))),
+            center = Offset(cx, headY + r * 0.12f)
+        )
+
+        // Bright Orange Carrot held by bunny paws (gently nibbling)
+        val nibbleShift = sin(timeSec * 12f) * r * 0.025f
+        val carrotX = cx + r * 0.02f + nibbleShift
+        val carrotY = headY + r * 0.20f
+        rotate(degrees = -18f + sin(timeSec * 6f) * 4f, pivot = Offset(carrotX, carrotY)) {
+            val carrotPath = Path().apply {
+                moveTo(carrotX - r * 0.08f, carrotY - r * 0.06f)
+                lineTo(carrotX + r * 0.28f, carrotY - r * 0.12f)
+                lineTo(carrotX + r * 0.26f, carrotY + r * 0.12f)
+                lineTo(carrotX - r * 0.08f, carrotY + r * 0.06f)
+                close()
+            }
+            drawPath(carrotPath, color = Color(0xFFFF7043))
+            // Leafy carrot green top
+            drawOval(Color(0xFF43A047), Offset(carrotX + r * 0.24f, carrotY - r * 0.14f), Size(r * 0.16f, r * 0.09f))
+            drawOval(Color(0xFF2E7D32), Offset(carrotX + r * 0.25f, carrotY - r * 0.04f), Size(r * 0.18f, r * 0.09f))
+            drawOval(Color(0xFF66BB6A), Offset(carrotX + r * 0.24f, carrotY + r * 0.04f), Size(r * 0.15f, r * 0.08f))
+        }
+
+        // Little bunny paws holding the carrot
+        drawCircle(Color(0xFFFFFBF5), radius = r * 0.085f, center = Offset(cx - r * 0.12f, headY + r * 0.24f))
+        drawCircle(Color(0xFFFFFBF5), radius = r * 0.085f, center = Offset(cx + r * 0.12f, headY + r * 0.24f))
+
+        // Flying joyful sparkles & crumbs
+        for (i in 0 until 5) {
+            val phase = (timeSec * 1.1f + i * 0.2f) % 1f
+            val sx = cx + cos(i * 1.3f) * r * (0.28f + phase * 0.35f)
+            val sy = headY - phase * r * 0.45f
+            val alpha = 1f - phase
+            drawCircle(
+                color = if (i % 2 == 0) Color(0xFFFFD54F).copy(alpha = alpha) else Color(0xFFF48FB1).copy(alpha = alpha),
+                radius = r * (0.032f + (1f - phase) * 0.015f),
+                center = Offset(sx, sy)
+            )
+        }
     }
 }
 

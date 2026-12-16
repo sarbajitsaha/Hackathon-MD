@@ -1,17 +1,16 @@
 package com.coredumped.project.navigation
 
 import android.content.Context
-import com.coredumped.project.R
 import android.content.SharedPreferences
 import android.media.MediaPlayer
 import android.provider.Settings
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,64 +46,72 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.coredumped.project.features.daily_activity.BrushScreen
-import com.coredumped.project.features.daily_activity.HandWashScreen
+import com.coredumped.project.R
+import com.coredumped.project.common.utils.AssetMediaHelper
+import com.coredumped.project.common.utils.BackgroundMusic
+import com.coredumped.project.common.utils.SpeechHelper
+import com.coredumped.project.features.calm.BreathingScreen
+import com.coredumped.project.features.calm.CalmAudioScreen
+import com.coredumped.project.features.calm.CalmScreen
 import com.coredumped.project.features.calm.CalmVideoScreen
-import com.coredumped.project.features.daily_activity.IdCardScreen
-import com.coredumped.project.features.daily_activity.SocializeScreen
+import com.coredumped.project.features.calm.DrawingPadScreen
 import com.coredumped.project.features.calm.FluidSimulationScreen
 import com.coredumped.project.features.calm.PopBubbleScreen
-import com.coredumped.project.features.learning.LearningScreen
-import com.coredumped.project.features.learning.time.TimeLearningMenuScreen
-import com.coredumped.project.features.learning.time.VisualTimerScreen
-import com.coredumped.project.features.learning.time.MyDayScreen
-import com.coredumped.project.features.learning.time.TimeDetectiveScreen
-
-import com.coredumped.project.features.calm.CalmScreen
+import com.coredumped.project.features.daily_activity.BrushScreen
 import com.coredumped.project.features.daily_activity.DailyActivityScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsAlphabetsScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsFruitsScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsAnimalsScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsStationaryScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsVehiclesScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsDaysScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsNumbersScreen
-import com.coredumped.project.features.learning.flashcards.FlashCardsShapesScreen
-import com.coredumped.project.features.learning.time.AnalogClockLearningScreen
-import com.coredumped.project.common.utils.BackgroundMusic
-import com.coredumped.project.features.settings.SettingsScreen
+import com.coredumped.project.features.daily_activity.HandWashScreen
+import com.coredumped.project.features.daily_activity.MyIdCardScreen
+import com.coredumped.project.features.daily_activity.RoutineChecklistScreen
+import com.coredumped.project.features.daily_activity.SocializeScreen
 import com.coredumped.project.features.home.HomeScreen
-import com.coredumped.project.features.iq.Maths0Screen
-import com.coredumped.project.features.iq.Maths1Screen
+import com.coredumped.project.features.iq.BasketSortScreen
 import com.coredumped.project.features.iq.IQScreen
 import com.coredumped.project.features.iq.IQTestScreen
-import com.coredumped.project.features.calm.CalmAudioScreen
+import com.coredumped.project.features.iq.Maths0Screen
+import com.coredumped.project.features.iq.Maths1Screen
+import com.coredumped.project.features.iq.MemoryMatchScreen
+import com.coredumped.project.features.learning.CustomCardsScreen
+import com.coredumped.project.features.learning.EmotionsScreen
+import com.coredumped.project.features.learning.IndianMoneyScreen
+import com.coredumped.project.features.learning.LearningScreen
+import com.coredumped.project.features.learning.TrafficSafetyScreen
+import com.coredumped.project.features.learning.flashcards.FlashCardDeckScreen
+import com.coredumped.project.features.learning.flashcards.FlashCardDeckType
+import com.coredumped.project.features.learning.time.AnalogClockLearningScreen
+import com.coredumped.project.features.learning.time.MyDayScreen
+import com.coredumped.project.features.learning.time.TimeDetectiveScreen
+import com.coredumped.project.features.learning.time.TimeLearningMenuScreen
+import com.coredumped.project.features.learning.time.VisualTimerScreen
+import com.coredumped.project.features.settings.ProgressScreen
+import com.coredumped.project.features.settings.SettingsScreen
+import com.coredumped.project.features.talk.TalkBoardScreen
 import kotlinx.coroutines.delay
+
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
 
-    val screensWithMusic = setOf(
-        // "splash" route removed to prevent main background music from playing here
-        "settings", "home",
-        "daily_activity", "learning", "calm", "iq"
-    )
+    // Play background music only on menu hubs, pausing automatically on interactive learning/calm/quiz screens
+    val screensWithMusic = remember {
+        setOf(
+            "settings", "home",
+            "daily_activity", "learning", "time_learning_menu", "calm", "iq"
+        )
+    }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    // This effect now ignores the "splash" screen
     LaunchedEffect(currentRoute) {
+        SpeechHelper.stop()
         if (currentRoute in screensWithMusic) {
             BackgroundMusic.start(context, "background_music.mp3")
-            BackgroundMusic.resume()
         } else {
-            BackgroundMusic.pause()
+            BackgroundMusic.pause(fromNavigation = true)
         }
     }
 
-    // Use DisposableEffect to release the player when the app closes.
     DisposableEffect(Unit) {
         onDispose {
             BackgroundMusic.release()
@@ -123,184 +130,130 @@ fun AppNavigation() {
         composable("splash") {
             WelcomeScreen(navController = navController, prefs = prefs)
         }
-        animatedComposable(
-            route = "settings",
-            scale = animatorScale
-        ) {
+        animatedComposable("settings", animatorScale) {
             SettingsScreen(navController)
         }
-        animatedComposable(
-            route = "home",
-            scale = animatorScale
-        ) {
+        animatedComposable("home", animatorScale) {
             HomeScreen(navController)
         }
-        animatedComposable(
-            route = "daily_activity",
-            scale = animatorScale
-        ) {
+        animatedComposable("daily_activity", animatorScale) {
             DailyActivityScreen(navController)
         }
-        animatedComposable(
-            route = "brush",
-            scale = animatorScale
-        ) {
+        animatedComposable("brush", animatorScale) {
             BrushScreen(navController = navController)
         }
-        animatedComposable(
-            route = "handwash",
-            scale = animatorScale
-        ) {
+        animatedComposable("handwash", animatorScale) {
             HandWashScreen(navController = navController)
         }
-        animatedComposable(
-            route = "socialize",
-            scale = animatorScale
-        ) {
+        animatedComposable("socialize", animatorScale) {
             SocializeScreen(navController = navController)
         }
-        animatedComposable(
-            route = "idcard",
-            scale = animatorScale
-        ) {
-            IdCardScreen(navController = navController)
+        animatedComposable("idcard", animatorScale) {
+            MyIdCardScreen(navController = navController)
         }
-        animatedComposable(
-            route = "learning",
-            scale = animatorScale
-        ) {
+        animatedComposable("routine_checklist", animatorScale) {
+            RoutineChecklistScreen(navController = navController)
+        }
+        animatedComposable("talk_board", animatorScale) {
+            TalkBoardScreen(navController = navController)
+        }
+        animatedComposable("progress_report", animatorScale) {
+            ProgressScreen(navController = navController)
+        }
+        animatedComposable("learning", animatorScale) {
             LearningScreen(navController)
         }
-        animatedComposable(
-            route = "time_learning_menu",
-            scale = animatorScale
-        ) {
+        animatedComposable("time_learning_menu", animatorScale) {
             TimeLearningMenuScreen(navController)
         }
-        animatedComposable(
-            route = "visual_timer",
-            scale = animatorScale
-        ) {
+        animatedComposable("visual_timer", animatorScale) {
             VisualTimerScreen(navController)
         }
-        animatedComposable(
-            route = "analog_clock",
-            scale = animatorScale
-        ) {
+        animatedComposable("analog_clock", animatorScale) {
             AnalogClockLearningScreen(navController)
         }
-        animatedComposable(
-            route = "my_day",
-            scale = animatorScale
-        ) {
+        animatedComposable("my_day", animatorScale) {
             MyDayScreen(navController)
         }
-        animatedComposable(
-            route = "time_detective",
-            scale = animatorScale
-        ) {
+        animatedComposable("time_detective", animatorScale) {
             TimeDetectiveScreen(navController)
         }
-        animatedComposable(
-            route = "flashcards_alphabets",
-            scale = animatorScale
-        ) {
-            FlashCardsAlphabetsScreen(navController)
+        animatedComposable("flashcards_native", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.NATIVE_ALPHABETS, navController)
         }
-        animatedComposable(
-            route = "flashcards_fruits",
-            scale = animatorScale
-        ) {
-            FlashCardsFruitsScreen(navController)
+        animatedComposable("flashcards_alphabets", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.ALPHABETS, navController)
         }
-        animatedComposable(
-            route = "flashcards_animals",
-            scale = animatorScale
-        ) {
-            FlashCardsAnimalsScreen(navController)
+        animatedComposable("flashcards_fruits", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.FRUITS, navController)
         }
-        animatedComposable(
-            route = "flashcards_stationary",
-            scale = animatorScale
-        ) {
-            FlashCardsStationaryScreen(navController)
+        animatedComposable("flashcards_animals", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.ANIMALS, navController)
         }
-        animatedComposable(
-            route = "flashcards_days",
-            scale = animatorScale
-        ) {
-            FlashCardsDaysScreen(navController)
+        animatedComposable("flashcards_stationary", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.STATIONERY, navController)
         }
-        animatedComposable(
-            route = "flashcards_numbers",
-            scale = animatorScale
-        ) {
-            FlashCardsNumbersScreen(navController)
+        animatedComposable("flashcards_days", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.DAYS, navController)
         }
-        animatedComposable(
-            route = "flashcards_shapes",
-            scale = animatorScale
-        ) {
-            FlashCardsShapesScreen(navController)
+        animatedComposable("flashcards_numbers", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.NUMBERS, navController)
         }
-        animatedComposable(
-            route = "flashcards_vehicles",
-            scale = animatorScale
-        ) {
-            FlashCardsVehiclesScreen(navController)
+        animatedComposable("flashcards_shapes", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.SHAPES, navController)
         }
-        animatedComposable(
-            route = "maths_0",
-            scale = animatorScale
-        ) {
+        animatedComposable("flashcards_vehicles", animatorScale) {
+            FlashCardDeckScreen(FlashCardDeckType.VEHICLES, navController)
+        }
+        animatedComposable("indian_money", animatorScale) {
+            IndianMoneyScreen(navController = navController)
+        }
+        animatedComposable("traffic_safety", animatorScale) {
+            TrafficSafetyScreen(navController = navController)
+        }
+        animatedComposable("emotions_learning", animatorScale) {
+            EmotionsScreen(navController = navController)
+        }
+        animatedComposable("custom_cards", animatorScale) {
+            CustomCardsScreen(navController = navController)
+        }
+        animatedComposable("maths_0", animatorScale) {
             Maths0Screen(navController)
         }
-        animatedComposable(
-            route = "maths_1",
-            scale = animatorScale
-        ) {
+        animatedComposable("maths_1", animatorScale) {
             Maths1Screen(navController)
         }
-        animatedComposable(
-            route = "calm",
-            scale = animatorScale
-        ) {
+        animatedComposable("calm", animatorScale) {
             CalmScreen(navController)
         }
-        animatedComposable(
-            route = "iq",
-            scale = animatorScale
-        ) {
+        animatedComposable("iq", animatorScale) {
             IQScreen(navController)
         }
-        animatedComposable(
-            route = "iq_test",
-            scale = animatorScale
-        ) {
+        animatedComposable("iq_test", animatorScale) {
             IQTestScreen(navController)
         }
-        animatedComposable(
-            route = "fluid_simulation",
-            scale = animatorScale
-        ) {
+        animatedComposable("memory_match", animatorScale) {
+            MemoryMatchScreen(navController)
+        }
+        animatedComposable("basket_sort", animatorScale) {
+            BasketSortScreen(navController)
+        }
+        animatedComposable("fluid_simulation", animatorScale) {
             FluidSimulationScreen(navController = navController)
         }
-        animatedComposable(
-            route = "pop_bubble",
-            scale = animatorScale
-        ) {
+        animatedComposable("calm_breathing", animatorScale) {
+            BreathingScreen(navController = navController)
+        }
+        animatedComposable("calm_paint", animatorScale) {
+            DrawingPadScreen(navController = navController)
+        }
+        animatedComposable("pop_bubble", animatorScale) {
             PopBubbleScreen(navController = navController)
         }
-        animatedComposable(
-            route = "calm_audio",
-            scale = animatorScale
-        ) {
+        animatedComposable("calm_audio", animatorScale) {
             CalmAudioScreen(navController = navController)
         }
-        animatedComposable(
-            route = "calm_video",
-            scale = animatorScale
-        ) {
+        animatedComposable("calm_video", animatorScale) {
             CalmVideoScreen(navController = navController)
         }
     }
@@ -373,10 +326,8 @@ fun NavGraphBuilder.animatedComposable(
 @Composable
 fun WelcomeScreen(navController: NavController, prefs: SharedPreferences) {
     val context = LocalContext.current
-    // State to trigger the animation
     var startAnimation by remember { mutableStateOf(false) }
 
-    // Animate alpha and scale
     val alphaAnim = animateFloatAsState(
         targetValue = if (startAnimation) 1f else 0f,
         animationSpec = tween(durationMillis = 1500),
@@ -389,27 +340,28 @@ fun WelcomeScreen(navController: NavController, prefs: SharedPreferences) {
         label = "scale"
     )
 
-    // This effect plays the one-time welcome sound and cleans up after itself.
     DisposableEffect(Unit) {
-        val welcomePlayer: MediaPlayer?
-        if (!BackgroundMusic.isMuted(context)) {
-            welcomePlayer = com.coredumped.project.common.utils.AssetMediaHelper.createMediaPlayer(context, "welcome.mp3")
-            welcomePlayer?.start()
+        val welcomePlayer: MediaPlayer? = if (!BackgroundMusic.isMuted(context)) {
+            AssetMediaHelper.createMediaPlayer(context, "welcome.mp3")?.apply { start() }
         } else {
-            welcomePlayer = null
+            null
         }
         onDispose {
-            welcomePlayer?.stop()
-            welcomePlayer?.release()
+            try {
+                if (welcomePlayer?.isPlaying == true) {
+                    welcomePlayer.stop()
+                }
+                welcomePlayer?.release()
+            } catch (_: IllegalStateException) {
+                // Ignore
+            }
         }
     }
 
-    // This effect runs once, starts the animation, and then navigates away
     LaunchedEffect(Unit) {
-        startAnimation = true // Start the animation
-        delay(2500) // Wait for the animation to finish
+        startAnimation = true
+        delay(2200)
 
-        // Navigation logic from the old splash screen
         val isLanguageSet = prefs.contains("preferred_language")
         val destination = if (isLanguageSet) "home" else "settings"
 
@@ -420,12 +372,10 @@ fun WelcomeScreen(navController: NavController, prefs: SharedPreferences) {
         }
     }
 
-    // UI Layout
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        // Background image from old splash screen
         Image(
             painter = painterResource(id = R.drawable.welcome),
             contentDescription = null,
@@ -433,7 +383,6 @@ fun WelcomeScreen(navController: NavController, prefs: SharedPreferences) {
             contentScale = ContentScale.Crop
         )
 
-        // Animated content
         Column(
             modifier = Modifier
                 .scale(scaleAnim.value)
@@ -443,11 +392,10 @@ fun WelcomeScreen(navController: NavController, prefs: SharedPreferences) {
         ) {
             Image(
                 painter = painterResource(id = R.drawable.app_icon),
-                contentDescription = "App Icon",
+                contentDescription = stringResource(id = R.string.app_name),
                 modifier = Modifier.size(150.dp)
             )
             Spacer(modifier = Modifier.height(24.dp))
-            // Ensure you have R.string.app_name defined in your strings.xml
             Text(
                 text = stringResource(id = R.string.app_name),
                 color = Color.Black,

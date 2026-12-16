@@ -2,44 +2,44 @@ package com.coredumped.project.common.utils
 
 import android.content.Context
 import android.media.MediaPlayer
-import androidx.annotation.RawRes
+import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.IOException
-import androidx.core.content.edit
 
 /**
- * A singleton object to manage a single instance of MediaPlayer for background music.
- * This ensures music plays continuously across different screens and can be paused or
- * resumed from anywhere in the app.
+ * Manages continuous background music across menu screens with gentle fade-in
+ * and persistent mute state.
  */
 object BackgroundMusic {
     private var player: MediaPlayer? = null
     private var isPlayerInitialized = false
     private var isMuted = false
+    private var shouldBePlaying = false
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var fadeInJob: Job? = null
-    private const val MAX_VOLUME = 0.4f // The target volume
-    private const val FADE_DURATION_MS = 2000 // seconds for the fade
+    private const val MAX_VOLUME = 0.35f
+    private const val FADE_DURATION_MS = 1800L
 
-    /**
-     * Toggles the mute state, saves it, and applies it to the player.
-     */
-    fun toggleMute(context: Context) {
+    fun toggleMute(context: Context): Boolean {
         isMuted = !isMuted
         context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
             .edit { putBoolean("is_music_muted", isMuted) }
 
-        // Immediately apply volume change if player is active
-        if (player?.isPlaying == true) {
-            val targetVolume = if (isMuted) 0f else MAX_VOLUME
-            player?.setVolume(targetVolume, targetVolume)
+        if (isMuted) {
+            fadeInJob?.cancel()
+            if (player?.isPlaying == true) {
+                player?.pause()
+            }
+            player?.setVolume(0f, 0f)
+        } else if (shouldBePlaying && isPlayerInitialized) {
+            performFadeIn()
         }
+        return isMuted
     }
 
     fun isMuted(context: Context): Boolean {
@@ -48,94 +48,92 @@ object BackgroundMusic {
         return isMuted
     }
 
-    /**
-     * Starts playing the background music. If music is already playing, it does nothing.
-     *
-     * @param context The application context.
-     * @param musicResId The raw resource ID of the music file.
-     */
     fun start(context: Context, musicAssetPath: String) {
-        isMuted(context) // Load initial mute state
+        shouldBePlaying = true
+        isMuted(context)
         if (player == null) {
-            player = com.coredumped.project.common.utils.AssetMediaHelper.createMediaPlayer(context, musicAssetPath)?.apply {
-                isLooping = true
-            }
-            player?.setOnErrorListener { _, _, _ ->
-                isPlayerInitialized = false
-                player?.release()
-                player = null
-                true
-            }
-            player?.setOnPreparedListener {
+            val created = AssetMediaHelper.createMediaPlayer(context.applicationContext, musicAssetPath)
+            if (created != null) {
+                created.isLooping = true
+                created.setOnErrorListener { _, _, _ ->
+                    isPlayerInitialized = false
+                    player?.release()
+                    player = null
+                    true
+                }
+                player = created
+                // AssetMediaHelper.createMediaPlayer already calls prepare() synchronously
                 isPlayerInitialized = true
-                performFadeIn() // Start with a fade-in once prepared
+                if (!isMuted) {
+                    performFadeIn()
+                }
             }
-            // If createMediaPlayer returned null, isPlayerInitialized remains false
-        } else {
-            // If already initialized but not playing, resume with a fade-in
-            resume()
+        } else if (!isMuted && isPlayerInitialized && player?.isPlaying == false) {
+            performFadeIn()
         }
     }
 
-    /**
-     * Pauses the music and cancels any ongoing fade-in.
-     */
-    fun pause() {
-        fadeInJob?.cancel() // Important: stop the fade if it's in progress
+    fun pause(fromNavigation: Boolean = false) {
+        if (fromNavigation) {
+            shouldBePlaying = false
+        }
+        fadeInJob?.cancel()
         if (player?.isPlaying == true) {
             player?.pause()
         }
     }
 
-    /**
-     * Resumes the music with a fade-in effect if it was paused.
-     */
     fun resume() {
-        if (player?.isPlaying == false && isPlayerInitialized) {
-            fadeInJob?.cancel() // Cancel any previous job
+        if (shouldBePlaying && !isMuted && isPlayerInitialized && player?.isPlaying == false) {
+            fadeInJob?.cancel()
             performFadeIn()
         }
     }
 
-    /**
-     * The core fade-in logic. Starts the player at volume 0 and gradually increases it.
-     */
     private fun performFadeIn() {
-        if (!isPlayerInitialized || player == null) return
+        val currentPlayer = player ?: return
+        if (!isPlayerInitialized || isMuted) return
 
-        val targetVolume = if (isMuted) 0f else MAX_VOLUME
-
-        // Launch a coroutine to handle the volume change over time
+        fadeInJob?.cancel()
         fadeInJob = scope.launch {
-            player?.setVolume(0f, 0f) // Start at zero volume
-            player?.start()
-
-            val startTime = System.currentTimeMillis()
-            while (System.currentTimeMillis() < startTime + FADE_DURATION_MS) {
-                val elapsedTime = System.currentTimeMillis() - startTime
-                val currentVolume = (elapsedTime.toFloat() / FADE_DURATION_MS) * targetVolume
-
-                // Check if player is still valid before setting volume
-                if (player != null) {
-                    player?.setVolume(currentVolume, currentVolume)
-                } else {
-                    break // Player was released, stop the coroutine
+            try {
+                currentPlayer.setVolume(0f, 0f)
+                if (!currentPlayer.isPlaying) {
+                    currentPlayer.start()
                 }
-                delay(50) // Update volume every 50ms
+
+                val startTime = System.currentTimeMillis()
+                while (System.currentTimeMillis() < startTime + FADE_DURATION_MS) {
+                    val elapsed = System.currentTimeMillis() - startTime
+                    val vol = ((elapsed.toFloat() / FADE_DURATION_MS) * MAX_VOLUME)
+                        .coerceIn(0f, MAX_VOLUME)
+                    if (player != null && !isMuted) {
+                        player?.setVolume(vol, vol)
+                    } else {
+                        break
+                    }
+                    delay(50)
+                }
+                if (player != null && !isMuted) {
+                    player?.setVolume(MAX_VOLUME, MAX_VOLUME)
+                }
+            } catch (_: IllegalStateException) {
+                // Player was released mid-fade
             }
-            // Ensure the final volume is set correctly
-            player?.setVolume(targetVolume, targetVolume)
         }
     }
 
-
-    /**
-     * Stops and releases the MediaPlayer instance to free up resources.
-     */
     fun release() {
+        shouldBePlaying = false
         fadeInJob?.cancel()
-        player?.stop()
-        player?.release()
+        try {
+            if (player?.isPlaying == true) {
+                player?.stop()
+            }
+            player?.release()
+        } catch (_: IllegalStateException) {
+            // Ignore already released state
+        }
         player = null
         isPlayerInitialized = false
     }

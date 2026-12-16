@@ -1,11 +1,5 @@
 package com.coredumped.project.features.calm
 
-import android.util.Log
-import android.webkit.ConsoleMessage
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -20,11 +14,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,105 +30,86 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import com.coredumped.project.R
+import com.coredumped.project.common.components.AppBackButton
+import com.coredumped.project.common.components.AppIcons
+import com.coredumped.project.features.calm.fluid.FluidGLSurfaceView
 import kotlinx.coroutines.delay
 
 @Composable
 fun FluidSimulationScreen(navController: NavController) {
-    val showTutorial = remember { mutableStateOf(true) }
-    var webView by remember { mutableStateOf<WebView?>(null) }
-    // State to track if the JS inside the WebView is ready
-    var isWebViewReady by remember { mutableStateOf(false) }
+    var showTutorial by remember { mutableStateOf(true) }
+    var fluidView by remember { mutableStateOf<FluidGLSurfaceView?>(null) }
+    var isSurfaceReady by remember { mutableStateOf(false) }
 
-    // This class acts as a bridge between JavaScript and Kotlin
-    class JsBridge(private val onReady: () -> Unit) {
-        @JavascriptInterface
-        fun onPageReady() {
-            Log.d("FluidSim", "JavaScript has called onPageReady.")
-            onReady()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, fluidView) {
+        val view = fluidView
+        if (view != null) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> view.onResume()
+                    Lifecycle.Event.ON_PAUSE -> view.onPause()
+                    else -> Unit
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+                view.onPause()
+            }
+        } else {
+            onDispose {}
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        val context = LocalContext.current
-
         AndroidView(
             modifier = Modifier.fillMaxSize(),
-            factory = {
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.loadWithOverviewMode = true
-                    settings.useWideViewPort = true
-                    settings.allowFileAccessFromFileURLs = true
-
-                    // Add the bridge that JS can call
-                    addJavascriptInterface(JsBridge { isWebViewReady = true }, "AndroidBridge")
-
-                    webViewClient = WebViewClient()
-                    webChromeClient = object : WebChromeClient() {
-                        override fun onConsoleMessage(message: ConsoleMessage?): Boolean {
-                            Log.d(
-                                "WebViewConsole",
-                                "${message?.message()} -- From line ${message?.lineNumber()} of ${message?.sourceId()}"
-                            )
-                            return true
-                        }
-                    }
-                    loadUrl("file:///android_asset/index.html")
+            factory = { ctx ->
+                FluidGLSurfaceView(
+                    context = ctx,
+                    onSurfaceReady = { isSurfaceReady = true },
+                    onUserTouch = { showTutorial = false }
+                ).also { view ->
+                    fluidView = view
                 }
             },
-            update = { wv ->
-                webView = wv
+            update = { view ->
+                view.onUserTouch = { showTutorial = false }
+                fluidView = view
             }
         )
 
-        // Show the tutorial only if it's enabled AND the webview has reported it's ready
-        if (showTutorial.value && isWebViewReady) {
+        if (showTutorial && isSurfaceReady) {
             FluidDragTutorial(
-                webView = webView,
-                onComplete = { showTutorial.value = false }
+                fluidView = fluidView,
+                onComplete = { showTutorial = false }
             )
         }
 
-        Box(
-            modifier = Modifier
-                .padding(16.dp)
-                .size(64.dp)
-                .shadow(4.dp, CircleShape)
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFFFF9500),
-                            Color(0xFFFF2D55),
-                            Color(0xFF5856D6)
-                        )
-                    )
-                )
-                .clickable { navController.popBackStack() }
-                .align(Alignment.TopStart),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.ArrowBack,
-                contentDescription = stringResource(R.string.back_button),
-                tint = Color.White,
-                modifier = Modifier.size(48.dp)
-            )
-        }
+        AppBackButton(
+            onClick = { navController.popBackStack() },
+            modifier = Modifier.align(Alignment.TopStart)
+        )
     }
 }
 
 @Composable
-private fun FluidDragTutorial(webView: WebView?, onComplete: () -> Unit) {
+private fun FluidDragTutorial(
+    fluidView: FluidGLSurfaceView?,
+    onComplete: () -> Unit
+) {
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
 
@@ -158,62 +131,52 @@ private fun FluidDragTutorial(webView: WebView?, onComplete: () -> Unit) {
         label = "finger_pulse_scale"
     )
 
-    LaunchedEffect(webView) {
-        if (webView == null) return@LaunchedEffect
-
-        val startX = screenWidthPx * 0.25f
-        val endX = screenWidthPx * 0.75f
-        val yPos = screenHeightPx / 2f
-
-        fun dispatchMouseEvent(type: String, x: Float, y: Float) {
-            // Target the 'canvas' for down/move, but 'window' for up, to match script.js
-            val target = if (type == "mouseup") "window" else "document.getElementsByTagName('canvas')[0]"
-            val script = """
-                (function() {
-                    const el = $target;
-                    if (el) {
-                        const event = new MouseEvent('$type', {
-                            clientX: $x,
-                            clientY: $y,
-                            bubbles: true,
-                            cancelable: true
-                        });
-                        el.dispatchEvent(event);
-                    }
-                })();
-            """.trimIndent()
-            webView.post { webView.evaluateJavascript(script, null) }
+    DisposableEffect(fluidView) {
+        onDispose {
+            fluidView?.tutorialUp()
         }
-
-        fingerX.snapTo(startX)
-        fingerY.snapTo(yPos)
-
-        // Appear and wait
-        fingerAlpha.animateTo(1f, animationSpec = tween(100))
-        delay(1000)
-
-        // --- Animate swipe from left to right ---
-        dispatchMouseEvent("mousedown", startX, yPos)
-        fingerX.animateTo(endX, animationSpec = tween(durationMillis = 2500)) {
-            dispatchMouseEvent("mousemove", this.value, yPos)
-        }
-        dispatchMouseEvent("mouseup", endX, yPos)
-        delay(100)
-
-        // --- Animate swipe from right to left ---
-        dispatchMouseEvent("mousedown", endX, yPos)
-        fingerX.animateTo(startX, animationSpec = tween(durationMillis = 3500)) {
-            dispatchMouseEvent("mousemove", this.value, yPos)
-        }
-        dispatchMouseEvent("mouseup", startX, yPos)
-        delay(100)
-
-        // Fade out and complete
-        fingerAlpha.animateTo(0f, animationSpec = tween(100))
-        onComplete()
     }
 
-    // Composable for the finger icon itself
+    LaunchedEffect(fluidView) {
+        if (fluidView == null) return@LaunchedEffect
+
+        val viewWidth = fluidView.width.takeIf { it > 0 }?.toFloat() ?: screenWidthPx
+        val viewHeight = fluidView.height.takeIf { it > 0 }?.toFloat() ?: screenHeightPx
+
+        val startX = viewWidth * 0.25f
+        val endX = viewWidth * 0.75f
+        val yPos = viewHeight / 2f
+
+        try {
+            fingerX.snapTo(startX)
+            fingerY.snapTo(yPos)
+
+            fingerAlpha.animateTo(1f, animationSpec = tween(100))
+            delay(1000)
+
+            // Animate swipe from left to right
+            fluidView.tutorialDown(startX, yPos)
+            fingerX.animateTo(endX, animationSpec = tween(durationMillis = 2500)) {
+                fluidView.tutorialMove(this.value, yPos)
+            }
+            fluidView.tutorialUp()
+            delay(100)
+
+            // Animate swipe from right to left
+            fluidView.tutorialDown(endX, yPos)
+            fingerX.animateTo(startX, animationSpec = tween(durationMillis = 3500)) {
+                fluidView.tutorialMove(this.value, yPos)
+            }
+            fluidView.tutorialUp()
+            delay(100)
+
+            fingerAlpha.animateTo(0f, animationSpec = tween(100))
+            onComplete()
+        } finally {
+            fluidView.tutorialUp()
+        }
+    }
+
     Box(
         modifier = Modifier
             .offset { IntOffset(fingerX.value.toInt(), fingerY.value.toInt()) }
@@ -227,7 +190,7 @@ private fun FluidDragTutorial(webView: WebView?, onComplete: () -> Unit) {
     ) {
         val fingerIconSize = 56.dp
         Icon(
-            imageVector = Icons.Default.TouchApp,
+            imageVector = AppIcons.TouchApp,
             contentDescription = null,
             tint = Color.Black.copy(alpha = 0.3f),
             modifier = Modifier
@@ -235,7 +198,7 @@ private fun FluidDragTutorial(webView: WebView?, onComplete: () -> Unit) {
                 .offset(2.dp, 2.dp)
         )
         Icon(
-            imageVector = Icons.Default.TouchApp,
+            imageVector = AppIcons.TouchApp,
             contentDescription = stringResource(R.string.tutorial_drag_finger),
             tint = Color.White,
             modifier = Modifier.size(fingerIconSize)

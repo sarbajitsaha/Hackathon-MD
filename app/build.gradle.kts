@@ -19,8 +19,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debugtest"
+        }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -37,6 +41,11 @@ android {
     buildFeatures {
         compose = true
     }
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 dependencies {
@@ -51,7 +60,6 @@ dependencies {
     implementation(libs.androidx.material3)
 
     implementation(libs.androidx.material.icons.core)
-    implementation(libs.material.icons.extended)
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.media3.common.ktx)

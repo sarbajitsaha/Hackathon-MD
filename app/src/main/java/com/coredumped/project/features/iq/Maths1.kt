@@ -1,6 +1,5 @@
 package com.coredumped.project.features.iq
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,127 +7,137 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-// import androidx.compose.ui.res.stringResource // Will be removed as per request
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.coredumped.project.R
-import kotlin.math.min
+import com.coredumped.project.common.components.QuizCelebrationDialog
+import com.coredumped.project.common.components.TwinkleActivityScaffold
+import com.coredumped.project.common.components.TwinkleQuizProgressPill
+import com.coredumped.project.common.components.TwinkleSpeakerButton
+import com.coredumped.project.common.utils.ProgressModules
+import com.coredumped.project.common.utils.ProgressTracker
+import com.coredumped.project.common.utils.SoundEffects
+import com.coredumped.project.common.utils.SpeechHelper
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.random.Random
-import android.content.Context
-import android.media.MediaPlayer
-import androidx.annotation.RawRes
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 
-// Define Light and Darker Green/Red colors
-private val LightGreen = Color(0xFFA5D6A7) // A lighter green
-private val DarkGreen = Color(0xFF388E3C)  // A darker, more saturated green
-private val LightRed = Color(0xFFEF9A9A)   // A lighter red
-private val DarkRed = Color(0xFFD32F2F)    // A darker, more saturated red
-private val LightGray = Color(0xFFE0E0E0)   // A light gray for error highlighting
+private val LightGreen = Color(0xFF66BB6A)
+private val DarkGreen = Color(0xFF2E7D32)
+private val LightRed = Color(0xFFEF5350)
+private val DarkRed = Color(0xFFC62828)
+private val SoftDimGray = Color(0xFFBDBDBD)
 
-private const val maxProblems = 10;
+private const val MAX_PROBLEMS_HARD = 10
 
-class Maths1Game {
-
+class Maths1Game(private val random: Random = Random.Default) {
     private var score = 0
     private var currentProblemInternal: Problem? = null
+
     val currentProblem: Problem?
         get() = currentProblemInternal
 
     data class Problem(
+        val num1: Int,
+        val num2: Int,
+        val operationSymbol: String,
+        val displayedResult: Int,
+        val actualAnswer: Int,
         val equation: String,
         val isEquationCorrect: Boolean,
         val correctAnswerString: String
     )
 
     fun generateProblem(): Problem {
-        val num1 = Random.nextInt(1, 21)
-        val num2 = Random.nextInt(1, 11)
-        val operationType = Random.nextInt(0, 2)
-
+        val isAddition = random.nextBoolean()
+        val num1: Int
+        val num2: Int
         val actualAnswer: Int
         val operationSymbol: String
 
-        when (operationType) {
-            0 -> {
-                actualAnswer = num1 + num2
-                operationSymbol = "+"
-            }
-
-            1 -> {
-                actualAnswer = num1 - num2
-                operationSymbol = "-"
-            }
-
-            else -> { // Default case, can be addition or another logic
-                actualAnswer = num1 + num2
-                operationSymbol = "+"
-            }
+        if (isAddition) {
+            num1 = random.nextInt(1, 11) // 1..10
+            num2 = random.nextInt(1, 11) // 1..10
+            actualAnswer = num1 + num2
+            operationSymbol = "+"
+        } else {
+            // Always guarantee num1 >= num2 so subtraction never produces confusing negative results
+            num1 = random.nextInt(2, 16)       // 2..15
+            num2 = random.nextInt(1, num1 + 1) // 1..num1
+            actualAnswer = num1 - num2
+            operationSymbol = "-"
         }
 
-        val displayEquationCorrectly = Random.nextBoolean()
+        val displayEquationCorrectly = random.nextBoolean()
         val displayedResult: Int
-        val finalEquationString: String
-        val isProblemActuallyCorrect: Boolean
         val expectedUserResponse: String
 
         if (displayEquationCorrectly) {
             displayedResult = actualAnswer
-            isProblemActuallyCorrect = true
             expectedUserResponse = "Correct"
         } else {
-            var wrongAnswerOffset = Random.nextInt(-5, 6)
-            while (wrongAnswerOffset == 0) { // Ensure offset is not zero
-                wrongAnswerOffset = Random.nextInt(-5, 6)
+            var offset = random.nextInt(-3, 4)
+            while (offset == 0 || actualAnswer + offset < 0) {
+                offset = random.nextInt(-3, 4)
+                if (actualAnswer == 0 && offset <= 0) {
+                    offset = random.nextInt(1, 4)
+                }
             }
-            displayedResult = actualAnswer + wrongAnswerOffset
-            isProblemActuallyCorrect = false
+            displayedResult = actualAnswer + offset
             expectedUserResponse = "Incorrect"
         }
 
-        finalEquationString = "$num1 $operationSymbol $num2 = $displayedResult"
-        currentProblemInternal =
-            Problem(finalEquationString, isProblemActuallyCorrect, expectedUserResponse)
-        return currentProblemInternal!!
+        val equationStr = "$num1 $operationSymbol $num2 = $displayedResult"
+        val created = Problem(
+            num1 = num1,
+            num2 = num2,
+            operationSymbol = operationSymbol,
+            displayedResult = displayedResult,
+            actualAnswer = actualAnswer,
+            equation = equationStr,
+            isEquationCorrect = displayEquationCorrectly,
+            correctAnswerString = expectedUserResponse
+        )
+        currentProblemInternal = created
+        return created
     }
 
     fun checkAnswer(userResponse: String): Boolean {
@@ -147,265 +156,223 @@ class Maths1Game {
     }
 }
 
-private const val TAG = "SimpleMathsScreen"
-
-private object SoundPlayer {
-
-    private var mediaPlayer: MediaPlayer? = null
-
-    fun playSound(context: Context, soundAssetPath: String) {
-        mediaPlayer?.release()
-        mediaPlayer = null
-
-        mediaPlayer = com.coredumped.project.common.utils.AssetMediaHelper.createMediaPlayer(context, soundAssetPath)
-        mediaPlayer?.setOnCompletionListener {
-            it.release()
-            mediaPlayer = null
-        }
-        mediaPlayer?.start()
-    }
-
-    fun release() {
-        mediaPlayer?.release()
-        mediaPlayer = null
-    }
-}
-
-
 @Composable
 fun Maths1Screen(navController: NavController) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val game = remember { Maths1Game() }
 
-    var currentProblemState by remember { mutableStateOf<Maths1Game.Problem?>(null) }
-    var score by remember { mutableIntStateOf(game.getScore()) }
+    var currentProblem by remember { mutableStateOf(game.generateProblem()) }
+    var problemIndex by remember { mutableIntStateOf(0) }
+    var score by remember { mutableIntStateOf(0) }
     var isAnswerSubmitted by remember { mutableStateOf(false) }
-    var selectedUserResponse by remember { mutableStateOf<String?>(null) }
+    var selectedResponse by remember { mutableStateOf<String?>(null) }
+    var showCelebration by remember { mutableStateOf(false) }
 
-    var totalProblemsAttempted by remember { mutableIntStateOf(0) }
-    var showResultsDialog by remember { mutableStateOf(false) }
+    val promptText = stringResource(R.string.is_it_correct)
 
-    LaunchedEffect(Unit) {
-        currentProblemState = game.generateProblem()
-        Log.d(
-            TAG,
-            "Yes/No Maths Screen initialized. First problem: ${currentProblemState?.equation}, Expected: ${currentProblemState?.correctAnswerString}"
-        )
+    DisposableEffect(Unit) {
+        onDispose { SpeechHelper.stop() }
     }
 
-    fun handleNextProblem() {
-        // Reset for next problem only if not exceeding max problems
-        if (totalProblemsAttempted < maxProblems -1) { // -1 because totalProblemsAttempted is 0-indexed for attempts made
-            currentProblemState = game.generateProblem()
-            isAnswerSubmitted = false
-            selectedUserResponse = null
-            totalProblemsAttempted++
-            Log.d(
-                TAG,
-                "Next problem requested: ${currentProblemState?.equation}, Expected: ${currentProblemState?.correctAnswerString}. Attempted: $totalProblemsAttempted"
-            )
-        } else {
-            // This is after the last problem has been attempted and next is clicked (or should be handled by submit)
-            if (!showResultsDialog) {
-                totalProblemsAttempted++ // To reflect maxProblems were attempted
-                showResultsDialog = true
-                Log.d(TAG, "Max problems reached. Total attempted: $totalProblemsAttempted. Showing results.")
-            }
+    LaunchedEffect(problemIndex, showCelebration) {
+        if (!showCelebration) {
+            SpeechHelper.speak(context, context.getString(R.string.is_it_correct))
         }
     }
 
-    fun handleSubmitResponse(userResponse: String) {
+    fun resetRound() {
+        game.resetGame()
+        score = 0
+        problemIndex = 0
+        isAnswerSubmitted = false
+        selectedResponse = null
+        showCelebration = false
+        currentProblem = game.generateProblem()
+    }
+
+    fun submit(choice: String) {
         if (isAnswerSubmitted) return
-
-        selectedUserResponse = userResponse
-        val isCorrect = game.checkAnswer(userResponse)
+        selectedResponse = choice
+        val isCorrect = game.checkAnswer(choice)
         score = game.getScore()
-        isAnswerSubmitted = true // Mark as submitted
-        Log.d(
-            TAG,
-            "User response '$userResponse' submitted. Correct: $isCorrect. Score: $score. Total Attempted before this: $totalProblemsAttempted"
-        )
+        isAnswerSubmitted = true
+        if (isCorrect) {
+            SoundEffects.playCorrect(context)
+        } else {
+            SoundEffects.playGentleTryAgain(context)
+        }
 
-        // Check if this submission completes the game
-        if (totalProblemsAttempted == maxProblems - 1 && isAnswerSubmitted) { // If it was the last problem
-            if (!showResultsDialog) {
-                // We don't increment totalProblemsAttempted here as handleNextProblem or initial load logic manages it
-                // We just show the dialog because the game is over
-                showResultsDialog = true
-                Log.d(TAG, "Last problem submitted. Total attempted will be $maxProblems. Showing results.")
+        scope.launch {
+            delay(1000)
+            if (problemIndex + 1 < MAX_PROBLEMS_HARD) {
+                problemIndex++
+                isAnswerSubmitted = false
+                selectedResponse = null
+                currentProblem = game.generateProblem()
+            } else {
+                ProgressTracker.recordSession(
+                    context,
+                    ProgressModules.HARD_MATHS,
+                    score,
+                    MAX_PROBLEMS_HARD
+                )
+                showCelebration = true
+                SpeechHelper.speak(context, context.getString(R.string.well_done_title))
             }
         }
     }
 
-
-    if (showResultsDialog) {
-        ResultsDialog(
-            score = score,
-            totalAttempted = maxProblems, // Show total as maxProblems for consistency
-            onDismiss = {
-                showResultsDialog = false
-                game.resetGame() // Reset game logic
+    Box(modifier = Modifier.fillMaxSize()) {
+        TwinkleActivityScaffold(
+            onBack = {
+                SpeechHelper.stop()
                 navController.popBackStack()
+            },
+            centerContent = {
+                TwinkleQuizProgressPill(
+                    progressText = stringResource(R.string.question_progress_format, problemIndex + 1, MAX_PROBLEMS_HARD),
+                    scoreText = stringResource(R.string.score_format, score)
+                )
+            },
+            endContent = {
+                TwinkleSpeakerButton(onClick = { SpeechHelper.speak(context, promptText) })
             }
-        )
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-    ) {
-        // Main content column
-        Column(
-            modifier = Modifier
-                .weight(1f) // Give most space to this column
-                .fillMaxHeight()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top info row (Back Button, Question Count, Score)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
             ) {
-                // Group Question Count and Score to manage spacing with SpaceBetween
-                val currentQuestionDisplayNumber = min(totalProblemsAttempted + 1, maxProblems)
-                Box(
-                    modifier = Modifier
-                        .padding(24.dp)
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.5f))
-                        .clickable { navController.popBackStack() }, // Set state to null to close
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.close_button),
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
                 Text(
-                    text = "Question $currentQuestionDisplayNumber / $maxProblems",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-                Text(text = "Score: $score", style = MaterialTheme.typography.titleMedium)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (currentProblemState == null && !showResultsDialog) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                    Text("Loading equation...", modifier = Modifier.padding(top = 8.dp))
-                }
-            } else if (currentProblemState != null) {
-                val problem = currentProblemState!!
-                // Equation Text
-                Text(
-                    text = problem.equation,
-                    style = MaterialTheme.typography.displayMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp)
-                        .weight(1f) // Ensure it takes available vertical space
+                    text = promptText,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF1A237E),
+                    textAlign = TextAlign.Center
                 )
 
-                // Choice Buttons Row
+                // Equation card + concrete visual dots aid
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(5.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 36.dp, vertical = 14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = currentProblem.equation,
+                            fontSize = 46.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF1A237E),
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        VisualDotAid(
+                            num1 = currentProblem.num1,
+                            num2 = currentProblem.num2,
+                            isAddition = currentProblem.operationSymbol == "+"
+                        )
+                    }
+                }
+
+                // Yes / No circular buttons
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val context = LocalContext.current // Get context for sound player
-
                     ChoiceIconButton(
-                        onClick = {
-                            // Determine sound based on if the equation presented IS correct,
-                            // not if the user's choice "Correct" is the right answer to the problem
-                            val soundToPlay = if (problem.isEquationCorrect) "correct.mp3" else "wrong.mp3"
-                            handleSubmitResponse("Correct")
-                            SoundPlayer.playSound(context, soundToPlay)
-                        },
+                        onClick = { submit("Correct") },
                         icon = Icons.Filled.Check,
                         contentDescription = "Correct",
-                        isSelected = selectedUserResponse == "Correct",
-                        isCorrectChoice = problem.correctAnswerString == "Correct", // The actual correct response for this problem
+                        isSelected = selectedResponse == "Correct",
+                        isCorrectChoice = currentProblem.correctAnswerString == "Correct",
                         isAnswerSubmitted = isAnswerSubmitted,
                         baseColorLight = LightGreen,
                         baseColorDark = DarkGreen,
-                        errorColorDark = LightGray // This is the color if this button was chosen and it was WRONG
+                        errorColorDark = SoftDimGray
                     )
 
-                    Spacer(modifier = Modifier.width(24.dp))
+                    Spacer(modifier = Modifier.width(56.dp))
 
                     ChoiceIconButton(
-                        onClick = {
-                            // Determine sound based on if the equation presented IS INCORRECT,
-                            // not if the user's choice "Incorrect" is the right answer to the problem
-                            val soundToPlay = if (!problem.isEquationCorrect) "correct.mp3" else "wrong.mp3"
-                            handleSubmitResponse("Incorrect")
-                            SoundPlayer.playSound(context, soundToPlay)
-                        },
+                        onClick = { submit("Incorrect") },
                         icon = Icons.Filled.Close,
                         contentDescription = "Incorrect",
-                        isSelected = selectedUserResponse == "Incorrect",
-                        isCorrectChoice = problem.correctAnswerString == "Incorrect", // The actual correct response for this problem
+                        isSelected = selectedResponse == "Incorrect",
+                        isCorrectChoice = currentProblem.correctAnswerString == "Incorrect",
                         isAnswerSubmitted = isAnswerSubmitted,
                         baseColorLight = LightRed,
                         baseColorDark = DarkRed,
-                        errorColorDark = LightGray // This is the color if this button was chosen and it was WRONG
+                        errorColorDark = SoftDimGray
                     )
                 }
-                Spacer(modifier = Modifier.weight(0.5f)) // Pushes content up a bit
-            } else {
-                // Fallback for when currentProblemState is null but not loading (e.g., after results dialog if not navigating away)
-                Spacer(modifier = Modifier.weight(1f)) // Keep the layout structure
             }
         }
 
-        // Side column - NOW ONLY FOR "Next Question" button
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(horizontal = 8.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // "Next Question" button
-            // Show if an answer has been submitted, AND it's not the last problem (or about to be the last problem shown)
-            // AND the results dialog isn't already up
-            if (isAnswerSubmitted && totalProblemsAttempted < maxProblems -1  && !showResultsDialog) {
-                IconButton(
-                    onClick = { handleNextProblem() },
-                    modifier = Modifier
-                        .size(64.dp)
-                        .shadow(4.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(
-                            brush = Brush.linearGradient(colors = listOf(Color(0xFF4CAF50), Color(0xFF8BC34A)))
-                        )
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = "Next Question",
-                        modifier = Modifier.size(32.dp),
-                        tint = Color.White
+        if (showCelebration) {
+            QuizCelebrationDialog(
+                score = score,
+                totalQuestions = MAX_PROBLEMS_HARD,
+                onPlayAgain = { resetRound() },
+                onDone = { navController.popBackStack() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun VisualDotAid(
+    num1: Int,
+    num2: Int,
+    isAddition: Boolean
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (isAddition) {
+            DotRow(count = num1, dotColor = Color(0xFF1976D2))
+            Text("+", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF455A64))
+            DotRow(count = num2, dotColor = Color(0xFFEF6C00))
+        } else {
+            // Show num1 dots with the last num2 dimmed to visualize subtraction concretely
+            val remaining = (num1 - num2).coerceAtLeast(0)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(remaining) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF1976D2))
                     )
                 }
-            } else {
-                // Placeholder to keep layout consistent if Next button is not shown
-                Spacer(modifier = Modifier.size(64.dp))
+                repeat(num2) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFEF9A9A))
+                    )
+                }
             }
-            // The back button that was here is now removed.
+        }
+    }
+}
+
+@Composable
+private fun DotRow(count: Int, dotColor: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        repeat(count) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(dotColor)
+            )
         }
     }
 }
@@ -415,87 +382,39 @@ fun ChoiceIconButton(
     onClick: () -> Unit,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String,
-    isSelected: Boolean, // Is this specific button currently selected by the user?
-    isCorrectChoice: Boolean, // Is choosing this button the correct action for the current problem?
-    isAnswerSubmitted: Boolean, // Has any answer been submitted for the current problem?
-    baseColorLight: Color, // Default color when not submitted
-    baseColorDark: Color, // Color if this was selected AND it was correct
-    errorColorDark: Color, // Color if this was selected AND it was incorrect (or for unselected correct answer sometimes)
+    isSelected: Boolean,
+    isCorrectChoice: Boolean,
+    isAnswerSubmitted: Boolean,
+    baseColorLight: Color,
+    baseColorDark: Color,
+    errorColorDark: Color,
     modifier: Modifier = Modifier
 ) {
-    // Determine the background color based on submission state and correctness
     val containerColor = when {
-        isAnswerSubmitted && isCorrectChoice -> baseColorDark // Selected and Correct: Dark (e.g., Dark Green)
-        isAnswerSubmitted && !isCorrectChoice -> errorColorDark  // Selected and Incorrect: Error (e.g., Dark Red or Gray)
-        else -> baseColorLight // Default state or before submission
+        isAnswerSubmitted && isCorrectChoice -> baseColorDark
+        isAnswerSubmitted && !isCorrectChoice -> errorColorDark
+        else -> baseColorLight
     }
-
-    val iconColor = Color.White // Keep icon color consistent for visibility on varied backgrounds
-    val iconSize = 48.dp
 
     IconButton(
         onClick = onClick,
         modifier = modifier
-            .size(iconSize * 1.5f) // Button size
+            .size(84.dp)
             .shadow(4.dp, CircleShape)
             .clip(CircleShape)
-            .background(containerColor), // Apply the determined background color
-        enabled = !isAnswerSubmitted, // Disable button after an answer is submitted
+            .background(containerColor),
+        enabled = !isAnswerSubmitted,
         colors = IconButtonDefaults.iconButtonColors(
-            containerColor = Color.Transparent, // IconButton's own container is transparent; background is handled by Modifier
-            contentColor = iconColor,
-            disabledContainerColor = Color.Transparent, // Respect the Modifier.background
-            disabledContentColor = iconColor.copy(alpha = if (isAnswerSubmitted && isSelected) 1f else 0.7f) // Icon slightly dimmer if disabled but not selected
+            containerColor = Color.Transparent,
+            contentColor = Color.White,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = Color.White.copy(alpha = if (isAnswerSubmitted && isSelected) 1f else 0.7f)
         )
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(iconSize)
-            // Tint is handled by IconButtonDefaults contentColor
+            modifier = Modifier.size(48.dp)
         )
     }
 }
-
-@Composable
-fun ResultsDialog(
-    score: Int,
-    totalAttempted: Int,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "Game Over!",
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        },
-        text = {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    "Your Score:",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "$score / $totalAttempted",
-                    style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("OK") }
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-}
-

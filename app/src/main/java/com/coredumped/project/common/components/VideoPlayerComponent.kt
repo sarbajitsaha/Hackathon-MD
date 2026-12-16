@@ -8,21 +8,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.coredumped.project.common.utils.AssetMediaHelper
 
 private const val TAG = "VideoPlayerComponent"
 
 /**
- * A reusable Compose component for playing videos using ExoPlayer.
- * It handles setup, playback configuration via callback, and cleanup.
- *
- * @param modifier Modifier for the view.
- * @param videoResourceId The raw resource ID of the video to play.
- * @param onPlayerReady Callback to configure the player (e.g., set repeat mode or start playback).
- * @param onRelease Callback when the player is released (optional, for any cleanup).
- * @param autoPlay If true, automatically starts playback when ready (defaults to true).
+ * Reusable Compose ExoPlayer wrapper for offline videos in `assets/media/`.
+ * Handles lifecycle pause/resume, clean asset switching, and resource release.
  */
 @Composable
 fun VideoPlayerComponent(
@@ -33,38 +31,48 @@ fun VideoPlayerComponent(
     autoPlay: Boolean = true
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Remember the ExoPlayer instance to persist across recompositions
-    val exoPlayer = remember {
+    val exoPlayer = remember(videoAssetPath) {
         ExoPlayer.Builder(context).build().apply {
-            val uri = com.coredumped.project.common.utils.AssetMediaHelper.getAssetUri(videoAssetPath)
+            val uri = AssetMediaHelper.getAssetUri(videoAssetPath)
             Log.d(TAG, "Loading video from URI: $uri (path: $videoAssetPath)")
-            val mediaItem = MediaItem.fromUri(uri)
-            setMediaItem(mediaItem)
+            setMediaItem(MediaItem.fromUri(uri))
             prepare()
-            playWhenReady = autoPlay  // Start playback automatically if enabled
+            playWhenReady = autoPlay
         }
     }
 
-    // Call the onPlayerReady callback once the player is set up
-    LaunchedEffect(Unit) {
+    LaunchedEffect(exoPlayer) {
         onPlayerReady(exoPlayer)
     }
 
-    // Embed the PlayerView in Compose
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
             PlayerView(ctx).apply {
                 player = exoPlayer
-                useController = false  // Hide all built-in playback controls
+                useController = false
+            }
+        },
+        update = { view ->
+            if (view.player !== exoPlayer) {
+                view.player = exoPlayer
             }
         }
     )
 
-    // Release resources when the composable leaves the composition
-    DisposableEffect(Unit) {
+    DisposableEffect(lifecycleOwner, exoPlayer) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> exoPlayer.pause()
+                Lifecycle.Event.ON_RESUME -> if (autoPlay) exoPlayer.play()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             Log.d(TAG, "Releasing player for path: $videoAssetPath")
             exoPlayer.release()
             onRelease()
